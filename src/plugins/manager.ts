@@ -234,12 +234,13 @@ async function approveProposal(client: Client, key: string, guildId: string): Pr
       file: `${key}.${guildId}.plugin.ts`,
     })
 
-    // ---- HOT LOAD: daftarkan langsung ke registry command runtime ----
-    const { commands } = await import('../bot/commands')
-    if (commands.has(mod.key)) {
-      return `Command '/${mod.key}' sudah ada di registry — plugin tidak dimuat ulang.`
+    // ---- HOT LOAD: daftarkan langsung ke registry command runtime (composite key per-guild) ----
+    const { commands, registryKeyFor } = await import('../bot/commands')
+    const rk = registryKeyFor(mod.key, guildId)
+    if (commands.has(rk)) {
+      return `Command '/${mod.key}' di guild ini sudah ada di registry — plugin tidak dimuat ulang.`
     }
-    commands.set(mod.key, {
+    commands.set(rk, {
       data: mod.data as never,
       execute: mod.execute.bind(mod),
       guildId,
@@ -262,6 +263,7 @@ async function approveProposal(client: Client, key: string, guildId: string): Pr
     deleteMeta(key, guildId)
     proposals.delete(proposalId(key, guildId))
     const { commands } = await import('../bot/commands')
+    if (commands.has(`${key}:${guildId}`)) commands.delete(`${key}:${guildId}`)
     if (commands.has(key)) commands.delete(key)
     return `Gagal hot-load '${key}': ${String(err).slice(0, 200)}. File di-rollback, tidak ada perubahan.`
   }
@@ -310,38 +312,72 @@ function rejectProposal(key: string, guildId: string, client?: Client): string {
 }
 
 /**
- * Hapus plugin per-guild: hanya owner, dan hanya plugin yang dibuat di guild
- * tempat perintah diberikan. Hot-remove dari registry + deploy ulang command guild.
+ * Hapus plugin. HANYA owner, dan owner boleh menghapus dari guild mana pun
+ * (tidak harus guild tempat dia ngasih perintah).
+ * - guildId diisi  -> hapus persis plugin (key, guildId) itu.
+ * - guildId kosong -> cari plugin dengan key itu:
+ *     0 -> error; 1 -> langsung hapus; >1 -> needsChoice (AI harus nanya user).
  */
 export async function removePlugin(
   client: Client,
   key: string,
-  guildId: string,
+  guildId: string | null,
   requestedBy: string,
-): Promise<{ ok: true; label: string } | { ok: false; error: string }> {
-  // GUARD: eksekusi cuma owner.
+): Promise<
+  | { ok: true; label: string; guildId: string }
+  | { ok: false; error: string; needsChoice?: { key: string; guilds: { guildId: string; name: string; label: string }[] } }
+> {
+  // GUARD: eksekusi cuma owner — tapi owner boleh lintas server.
   if (!config.ownerId || requestedBy !== config.ownerId) {
     return { ok: false, error: `hanya owner bot (<@${config.ownerId}>) yang bisa menghapus plugin.` }
   }
-  const g = safeGuildId(guildId)
-  if (!g) return { ok: false, error: 'Plugin cuma bisa dihapus dari dalam server (bukan DM).' }
 
-  const row = getPlugin(key, g)
-  if (!row) {
-    return { ok: false, error: 'plugin itu bukan dibuat di server ini (atau tidak ada) — nggak boleh dihapus dari sini.' }
+  const { listPlugins } = await import('../lib/db')
+  const targetGuild = guildId ? safeGuildId(guildId) : null
+  if (guildId && !targetGuild) return { ok: false, error: 'guild_id tidak valid.' }
+
+  const candidates = targetGuild
+    ? (() => {
+        const row = getPlugin(key, targetGuild)
+        return row ? [row] : []
+      })()
+    : listPlugins().filter((r) => r.key === key)
+
+  if (candidates.length === 0) {
+    return { ok: false, error: `plugin '${key}' tidak ditemukan${targetGuild ? ' di server itu' : ' di server mana pun'}.` }
+  }
+  if (candidates.length > 1) {
+    return {
+      ok: false,
+      error: `command '/${key}' ada di ${candidates.length} server — tanya user mau hapus yang mana, lalu panggil lagi dengan guild_id.`,
+      needsChoice: {
+        key,
+        guilds: candidates.map((r) => ({
+          guildId: r.guild_id,
+          name: client.guilds.cache.get(r.guild_id)?.name ?? r.guild_id,
+          label: r.label,
+        })),
+      },
+    }
   }
 
-  // Lepas dari registry command runtime.
+  const row = candidates[0]
+  const g = row.guild_id
+
+  // Lepas dari registry command runtime (composite key + legacy plain).
   const { commands } = await import('../bot/commands')
+  commands.delete(`${key}:${g}`)
   commands.delete(key)
 
-  // Hapus file aktif.
-  const activeFile = join(SELF_DIR, `${key}.${g}.plugin.ts`)
-  if (existsSync(activeFile)) {
-    try {
-      unlinkSync(activeFile)
-    } catch (err) {
-      console.error(`[plugins] gagal hapus file ${activeFile}:`, err)
+  // Hapus file aktif (per-guild & legacy tanpa guildId).
+  for (const f of [`${key}.${g}.plugin.ts`, `${key}.plugin.ts`]) {
+    const activeFile = join(SELF_DIR, f)
+    if (existsSync(activeFile)) {
+      try {
+        unlinkSync(activeFile)
+      } catch (err) {
+        console.error(`[plugins] gagal hapus file ${activeFile}:`, err)
+      }
     }
   }
 
@@ -353,14 +389,10 @@ export async function removePlugin(
     await deployGuildCommands(g)
   } catch (err) {
     console.error('[plugins] deploy ulang setelah hapus plugin gagal:', err)
-    return {
-      ok: true,
-      label: row.label,
-    }
   }
 
   console.log(`[plugins] '${key}' dihapus dari guild ${g} oleh owner`)
-  return { ok: true, label: row.label }
+  return { ok: true, label: row.label, guildId: g }
 }
 
 /**

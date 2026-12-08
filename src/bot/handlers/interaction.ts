@@ -1,6 +1,6 @@
 import type { Client, Interaction } from 'discord.js'
 import { MessageFlags } from 'discord.js'
-import { commands } from '../commands'
+import { findBotCommand } from '../commands'
 
 /**
  * Pasang semua event handler interaksi ke client:
@@ -11,25 +11,16 @@ export function registerInteractionHandlers(client: Client): void {
   client.on('interactionCreate', async (interaction: Interaction) => {
     try {
       if (interaction.isAutocomplete()) {
-        const command = commands.get(interaction.commandName)
+        const command = findBotCommand(interaction.commandName, interaction.guildId)
         if (command?.autocomplete) await command.autocomplete(interaction)
         return
       }
 
       if (!interaction.isChatInputCommand()) return
 
-      const command = commands.get(interaction.commandName)
+      const command = findBotCommand(interaction.commandName, interaction.guildId)
       if (!command) {
         await interaction.reply({ content: '❓ Unknown command.', flags: MessageFlags.Ephemeral })
-        return
-      }
-
-      // Plugin per-guild: command hanya berlaku di guild pembuatnya.
-      if (command.guildId && interaction.guildId !== command.guildId) {
-        await interaction.reply({
-          content: '🔒 Command ini cuma tersedia di server pembuatnya.',
-          flags: MessageFlags.Ephemeral,
-        })
         return
       }
 

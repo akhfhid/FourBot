@@ -33,20 +33,27 @@ commands.set(status.data.name, {
 /**
  * Plugin dinamis (src/plugins/*.plugin.ts) — sinkron saat import pertama.
  * Loader async; kita jalankan dan merge sekali di startup.
+ *
+ * Registry key: `${key}:${guildId}` untuk plugin per-guild (key sama boleh
+ * hidup di beberapa server), plain `${key}` untuk core & plugin global legacy.
  */
 let pluginsLoaded = false
 let registeredPlugins: FourBotPlugin[] = []
+export function registryKeyFor(key: string, guildId?: string): string {
+  return guildId ? `${key}:${guildId}` : key
+}
 export async function ensurePluginsLoaded(): Promise<FourBotPlugin[]> {
   if (pluginsLoaded) return registeredPlugins
   pluginsLoaded = true
   const loaded = await loadPlugins()
   const added: FourBotPlugin[] = []
   for (const { plugin } of loaded) {
-    if (commands.has(plugin.key)) {
-      console.warn(`[plugins] '${plugin.key}' bentrok dengan command lain — dilewati`)
+    const rk = registryKeyFor(plugin.key, plugin.guildId)
+    if (commands.has(rk)) {
+      console.warn(`[plugins] '${rk}' bentrok dengan command lain — dilewati`)
       continue
     }
-    commands.set(plugin.key, {
+    commands.set(rk, {
       data: plugin.data as BotCommand['data'],
       execute: plugin.execute.bind(plugin),
       guildId: plugin.guildId,
@@ -55,6 +62,21 @@ export async function ensurePluginsLoaded(): Promise<FourBotPlugin[]> {
   }
   registeredPlugins = added
   return added
+}
+
+/**
+ * Lookup command untuk interaksi: coba scoped guild dulu (plugin per-guild),
+ * lalu plain (core command & plugin global legacy).
+ */
+export function findBotCommand(name: string, guildId?: string | null): BotCommand | undefined {
+  if (guildId) {
+    const scoped = commands.get(`${name}:${guildId}`)
+    if (scoped) return scoped
+  }
+  const plain = commands.get(name)
+  // plain entry yang scoped ke guild lain tidak boleh kepakai di guild ini
+  if (plain && plain.guildId && plain.guildId !== guildId) return undefined
+  return plain
 }
 
 /**

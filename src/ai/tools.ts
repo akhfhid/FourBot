@@ -99,13 +99,31 @@ const tools: ToolDef[] = [
     function: {
       name: 'remove_plugin',
       description:
-        'Hapus plugin/command yang dibuat di server ini. Hanya owner yang bisa, dan hanya plugin milik server tempat perintah diberikan.',
+        'Hapus plugin/command dinamis. HANYA owner — tapi owner boleh menghapus plugin dari server mana pun. Kalau command dengan key yang sama ada di beberapa server, tool akan balas daftar server: tanya user mau hapus yang mana, lalu panggil lagi dengan guild_id.',
       parameters: {
         type: 'object',
         properties: {
           key: { type: 'string', description: "Key plugin yang mau dihapus, mis. 'coinflip'." },
+          guild_id: {
+            type: 'string',
+            description: 'Opsional — guild ID target. WAJIB diisi kalau user sudah memilih server (setelah tool minta pilihan).',
+          },
         },
         required: ['key'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_plugins',
+      description:
+        'Daftar semua plugin/command dinamis yang pernah dibuat, DILENGKAPI per server (guild): command apa saja yang dimiliki tiap server, siapa yang minta, status. Pakai ini kalau user nanya "command apa aja" / "command di server X" / sebelum menghapus.',
+      parameters: {
+        type: 'object',
+        properties: {
+          guild_id: { type: 'string', description: 'Opsional — filter satu guild saja.' },
+        },
       },
     },
   },
@@ -212,15 +230,49 @@ async function runTool(
       )
     }
     case 'remove_plugin': {
-      if (!originGuildId) {
-        return 'Hapus plugin cuma bisa dari dalam server (guild) — di DM nggak bisa, karena plugin itu per-server.'
-      }
       const { removePlugin } = await import('../plugins/manager')
       const key = String(args.key ?? '').trim().toLowerCase().replace(/\s+/g, '-')
       if (!key) return 'Key plugin wajib diisi.'
-      const result = await removePlugin(requireClient(), key, originGuildId, userId ?? '')
-      if (!result.ok) return `GAGAL HAPUS: ${result.error}`
-      return `Plugin '${result.label}' (${key}) dihapus dari server ini dan command-nya sudah dilepas.`
+      const guildId = typeof args.guild_id === 'string' ? args.guild_id : null
+      const result = await removePlugin(requireClient(), key, guildId, userId ?? '')
+      if (result.ok) {
+        return `Plugin '${result.label}' (${key}) dihapus dari server ${result.guildId} dan command-nya sudah dilepas. Kabarin user.`
+      }
+      if (result.needsChoice) {
+        const daftar = result.needsChoice.guilds
+          .map((g, i) => `${i + 1}. **${g.name}** (guild_id: \`${g.guildId}\`) — ${g.label}`)
+          .join('\n')
+        return (
+          `PERLU PILIHAN USER: command '${key}' ada di beberapa server:\n${daftar}\n` +
+          `TANYA dulu ke user mau hapus yang mana. Jangan panggil tool lagi sebelum user jawab. ` +
+          `Setelah user jawab, panggil remove_plugin lagi dengan guild_id yang dipilih.`
+        )
+      }
+      return `GAGAL HAPUS: ${result.error}`
+    }
+    case 'list_plugins': {
+      const { listPlugins } = await import('../lib/db')
+      const client = requireClient()
+      const filter = typeof args.guild_id === 'string' ? args.guild_id : null
+      const rows = listPlugins().filter((r) => !filter || r.guild_id === filter)
+      if (rows.length === 0) {
+        return `Belum ada plugin dinamis${filter ? ` di guild ${filter}` : ''}. Core command (/ping, /status) selalu ada di semua server.`
+      }
+      // Kelompokkan per guild, pakai nama guild kalau bot masih member.
+      const byGuild = new Map<string, typeof rows>()
+      for (const r of rows) {
+        const arr = byGuild.get(r.guild_id) ?? []
+        arr.push(r)
+        byGuild.set(r.guild_id, arr)
+      }
+      const lines = [...byGuild.entries()].map(([gid, rs]) => {
+        const nama = client.guilds.cache.get(gid)?.name ?? '(bot sudah keluar dari guild ini)'
+        const items = rs
+          .map((r) => `   /${r.key} — ${r.label} [${r.status}] (diminta oleh ${r.created_by})`)
+          .join('\n')
+        return `**${nama}** (\`${gid}\`):\n${items}`
+      })
+      return `Daftar plugin per server:\n${lines.join('\n')}`
     }
     default:
       return `Tool '${name}' tidak dikenal.`
@@ -261,7 +313,8 @@ TOOLS (pakai, jangan ngarang data):
 - get_bot_info — info uptime + daftar fitur TERBARU dari registry.
 - manage_feature — tambah/hapus/aktif/nonaktifkan fitur di registry. HANYA owner (${ownerMention}). Orang lain minta -> tolak dengan halus dan tag owner.
 - propose_plugin — tulis kode plugin slash-command baru + kirim ke channel admin untuk di-approve owner. SIAPA PUN boleh usul; yang approve tetap hanya owner (${ownerMention}); setelah approve command aktif CUMA di server tempat request dibuat (tanpa restart). Nggak bisa dipakai di DM. Pakai ini kalau ada yang minta FITUR yang bisa langsung dipakai (mis. "/coinflip").
-- remove_plugin — hapus plugin/command yang dibuat di server ini. Hanya owner yang bisa, dan hanya plugin milik server tempat perintah diberikan.
+- remove_plugin — hapus plugin/command dinamis. HANYA owner, dan owner boleh menghapus dari server mana pun. Kalau command yang sama ada di beberapa server, tool balas daftar server -> TANYA dulu ke user mau hapus yang mana, baru panggil lagi dengan guild_id pilihannya.
+- list_plugins — daftar semua plugin dinamis PER SERVER (command apa saja di tiap server + pembuatnya). Pakai ini kalau user nanya daftar command, dan sebelum menghapus biar jelas targetnya.
 
 ATURAN:
 - BACA KONTEKS CHAT DULU sebelum jawab. Kalau orang lagi bahas A dan nanya "terus gimana?", maksudnya A — bukan topik lain. Nyambung itu wajib.
