@@ -1,0 +1,14 @@
+[Unit]
+Description=FourBot - Discord bot + ops API untuk semua Four Project
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/fourbot/FourBot
+EnvironmentFile=%h/fourbot/env/web.env
+ExecStart=%h/.bun/bin/bun run src/index.ts
+Restart=on-failure
+RestartSec=5
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target
