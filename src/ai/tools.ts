@@ -331,7 +331,7 @@ ATURAN:
 
 /** ---------- Pipeline chat AI ---------- */
 
-const MAX_TOOL_ROUNDS = 3
+const TIME_BUDGET_MS = 10 * 60 * 1000
 
 export async function aiReply(
   userText: string,
@@ -349,9 +349,12 @@ export async function aiReply(
     { role: 'user', content: userId ? `<@${userId}>: ${userText}` : userText },
   ]
 
+  // Tanpa batas ronde tool — hanya pengaman waktu total (anti loop tak berujung).
+  const startedAt = Date.now()
+  const TIME_BUDGET_MS = 10 * 60 * 1000
   const lastToolOutput: string[] = []
 
-  for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+  for (let round = 0; Date.now() - startedAt < TIME_BUDGET_MS; round++) {
     let res
     try {
       res = await chat(messages, tools)
@@ -383,6 +386,7 @@ export async function aiReply(
     for (const tc of res.toolCalls) {
       let output: string
       try {
+        console.log(`[ai] tool: ${tc.name}`, JSON.stringify(tc.args).slice(0, 200))
         output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId, originChannelId, originGuildId)
       } catch (err) {
         output = `Tool error: ${String(err).slice(0, 200)}`
@@ -392,7 +396,9 @@ export async function aiReply(
     }
   }
 
-  return '(batas pemanggilan tool tercapai)'
+  // Ronde habis (timeout budget) tanpa jawaban final — sampaikan hasil tool terakhir, jangan pesan misterius.
+  console.warn('[ai] waktu tool habis (10 menit)')
+  return lastToolOutput.length > 0 ? lastToolOutput[lastToolOutput.length - 1] : '(aku kehabisan waktu memproses, coba tanya lagi ya)'
 }
 
 /** Buang awalan "FourBot:" / "fourbot -" yang ditiru dari format konteks. */
