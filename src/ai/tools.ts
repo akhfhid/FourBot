@@ -98,7 +98,12 @@ const tools: ToolDef[] = [
 
 /** ---------- Eksekusi tool call ---------- */
 
-async function runTool(name: string, args: Record<string, unknown>, userId: string | null): Promise<string> {
+async function runTool(
+  name: string,
+  args: Record<string, unknown>,
+  userId: string | null,
+  originChannelId: string | null = null,
+): Promise<string> {
   switch (name) {
     case 'get_service_status': {
       const profile = typeof args.project === 'string' && Projects.isProfile(args.project) ? args.project : 'all'
@@ -175,6 +180,7 @@ async function runTool(name: string, args: Record<string, unknown>, userId: stri
         description: String(args.description ?? ''),
         code: String(args.code ?? ''),
         proposedBy: userId ?? '',
+        originChannelId: originChannelId ?? undefined,
       })
       if (!result.ok) return `PROPOSAL DITOLAK: ${result.error}`
       return (
@@ -244,6 +250,8 @@ export async function aiReply(
   context: ChatMessage[] = [],
   /** User ID Discord pengetag — dipakai untuk guard owner di manage_feature. */
   userId: string | null = null,
+  /** Channel tempat chat terjadi — untuk notifikasi hasil proposal plugin. */
+  originChannelId: string | null = null,
 ): Promise<string> {
   const messages: ChatMessage[] = [
     { role: 'system', content: buildSystemPrompt() },
@@ -272,7 +280,7 @@ export async function aiReply(
     for (const tc of res.toolCalls) {
       let output: string
       try {
-        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId)
+        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId, originChannelId)
       } catch (err) {
         output = `Tool error: ${String(err).slice(0, 200)}`
       }

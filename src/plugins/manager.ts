@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync, unlinkSync, existsSync, readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join } from 'node:path'
 import { Client, REST, Routes, ButtonStyle, MessageFlags, type Interaction } from 'discord.js'
 import { config } from '../config'
 import { upsertFeature } from '../lib/db'
@@ -34,6 +34,8 @@ interface Proposal {
   description: string
   proposedBy: string
   pendingFile: string
+  /** Channel tempat request fitur dibuat — untuk kabarin "fitur udah jadi". */
+  originChannelId?: string
   messageId?: string
 }
 
@@ -59,6 +61,8 @@ export interface ProposeInput {
   description: string
   code: string
   proposedBy: string
+  /** Channel tempat user meminta fitur — dipakai untuk notifikasi hasil. */
+  originChannelId?: string
 }
 
 /** Hasil validasi proposal sebelum dikirim ke admin channel. */
@@ -114,14 +118,14 @@ export async function proposePlugin(client: Client, input: ProposeInput): Promis
       {
         type: 1,
         components: [
-          { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Restart', customId: `plugin:approve:${v.key}`, emoji: undefined },
+          { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${v.key}`, emoji: undefined },
           { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${v.key}`, emoji: undefined },
         ],
       },
     ],
   })
 
-  proposals.set(v.key, { key: v.key, label: input.label, code: input.code, description: input.description, proposedBy: input.proposedBy, pendingFile, messageId: msg.id })
+  proposals.set(v.key, { key: v.key, label: input.label, code: input.code, description: input.description, proposedBy: input.proposedBy, pendingFile, originChannelId: input.originChannelId, messageId: msg.id })
   console.log(`[plugins] proposal '${v.key}' menunggu approve`)
   return { ok: true, key: v.key }
 }
@@ -132,15 +136,7 @@ export function getPendingCode(key: string): string | null {
   return existsSync(f) ? readFileSync(f, 'utf8') : null
 }
 
-/** Hapus proposal (tolak). */
-function rejectProposal(key: string): string {
-  const p = proposals.get(key)
-  if (p && existsSync(p.pendingFile)) unlinkSync(p.pendingFile)
-  proposals.delete(key)
-  return `Proposal '${key}' ditolak, file pending dihapus.`
-}
-
-/** Approve: pindahkan pending -> aktif, deploy command global, restart proses. */
+/** Approve: pindahkan pending -> aktif, hot-load langsung ke registry (tanpa restart). */
 async function approveProposal(client: Client, key: string): Promise<string> {
   const p = proposals.get(key)
   const pendingFile = p?.pendingFile ?? join(PENDING_DIR, `${key}.plugin.ts`)
@@ -159,13 +155,24 @@ async function approveProposal(client: Client, key: string): Promise<string> {
     unlinkSync(pendingFile)
     proposals.delete(key)
 
-    // Daftarkan slash command plugin secara GLOBAL (propagasi bisa beberapa menit).
+    // ---- HOT LOAD: daftarkan langsung ke registry command runtime ----
+    const { commands } = await import('../bot/commands')
+    if (commands.has(mod.key)) {
+      return `Command '/${mod.key}' sudah ada di registry — plugin tidak dimuat ulang.`
+    }
+    commands.set(mod.key, {
+      data: mod.data as never,
+      execute: mod.execute.bind(mod),
+    })
+
+    // Daftarkan slash command ke Discord GLOBAL (propagasi bisa beberapa menit).
     try {
       const clientId = clientIdFromToken()
       const rest = new REST().setToken(config.discordToken)
       await rest.put(Routes.applicationCommands(clientId), { body: [mod.data] })
     } catch (err) {
-      console.error('[plugins] deploy command gagal (plugin tetap aktif setelah restart):', err)
+      console.error('[plugins] deploy command ke Discord gagal (tetap hot-loaded):', err)
+      return `Plugin '${key}' hot-loaded, TAPI gagal deploy ke Discord API: ${String(err).slice(0, 150)}. Command mungkin baru muncul setelah restart berikutnya.`
     }
 
     // Catat di registry fitur supaya AI tahu.
@@ -178,30 +185,81 @@ async function approveProposal(client: Client, key: string): Promise<string> {
       createdBy: p?.proposedBy ?? config.ownerId,
     })
   } catch (err) {
+    // Hot load gagal (mis. sintaks error yang lolos scan) — rollback bersih.
+    if (existsSync(activeFile)) unlinkSync(activeFile)
     if (existsSync(pendingFile)) unlinkSync(pendingFile)
     proposals.delete(key)
-    return `Gagal mengaktifkan '${key}': ${String(err).slice(0, 200)}. File pending dihapus.`
+    const { commands } = await import('../bot/commands')
+    if (commands.has(key)) commands.delete(key)
+    return `Gagal hot-load '${key}': ${String(err).slice(0, 200)}. File di-rollback, tidak ada perubahan.`
   }
 
-  console.log(`[plugins] '${key}' di-approve oleh owner — restart...`)
-  setTimeout(() => restartProcess(client), 2000)
-  return `Plugin '${key}' aktif. Bot akan restart dalam 2 detik untuk memuatnya.`
+  console.log(`[plugins] '${key}' di-approve & hot-loaded oleh owner (tanpa restart)`)
+
+  // Kabarin channel tempat request dibuat (kalau beda dengan channel admin).
+  if (p?.originChannelId && p.originChannelId !== config.adminChannelId) {
+    try {
+      const origin = await client.channels.fetch(p.originChannelId)
+      if (origin?.isTextBased() && 'send' in origin) {
+        await origin.send(`✅ Fitur **/${key}** udah jadi! (${p.label}) — langsung bisa dipakai. Kalau belum muncul di daftar command, tunggu beberapa menit ya, Discord lagi propagasi.`)
+      }
+    } catch (err) {
+      console.error('[plugins] gagal kirim notifikasi ke channel asal:', err)
+    }
+  }
+
+  return `Plugin '${key}' LANGSUNG AKTIF (tanpa restart). /${key} muncul di Discord dalam beberapa menit (propagasi Discord).`
 }
 
-/** Restart: coba spawn proses baru (Windows & Linux), lalu exit. */
+/** Tolak proposal + kabarin channel asal. */
+function rejectProposal(key: string, client?: Client): string {
+  const p = proposals.get(key)
+  if (p && existsSync(p.pendingFile)) unlinkSync(p.pendingFile)
+  proposals.delete(key)
+
+  if (p?.originChannelId && client) {
+    client.channels
+      .fetch(p.originChannelId)
+      .then((origin) => {
+        if (origin?.isTextBased() && 'send' in origin) {
+          void origin.send(`❌ Proposal fitur **${p.label}** (${key}) ditolak owner. Bisa minta revisi lagi ke bot.`)
+        }
+      })
+      .catch(() => {})
+  }
+
+  return `Proposal '${key}' ditolak, file pending dihapus.`
+}
+
+/** Restart: strategi per-platform. Windows: spawn detached via Start-Process. Linux (systemd): exit(1) agar systemd menghidupkan ulang. */
 async function restartProcess(client: Client): Promise<void> {
   console.log('[plugins] memuat ulang proses bot...')
+  // Di bawah systemd (INVOCATION_ID di-set), jangan spawn anak — cukup exit non-zero,
+  // systemd (Restart=on-failure) yang hidupkan ulang. Anak proses justru dibunuh systemd.
+  const systemdManaged = !!process.env.INVOCATION_ID
+
   let relaunch = false
-  try {
-    const child = Bun.spawn(['bun', 'run', 'src/index.ts'], {
-      cwd: process.cwd(),
-      stdout: 'inherit',
-      stderr: 'inherit',
-    })
-    child.unref?.()
-    relaunch = true
-  } catch (err) {
-    console.error('[plugins] spawn gagal (biarkan systemd/supervisor yang restart):', err)
+  if (!systemdManaged) {
+    try {
+      if (process.platform === 'win32') {
+        // Windows: Start-Process bikin proses benar-benar terpisah (tidak ikut mati saat parent exit).
+        const cwd = process.cwd().replace(/'/g, "''")
+        Bun.spawn(
+          ['powershell', '-NoProfile', '-Command', `Start-Process bun -ArgumentList 'run','src/index.ts' -WorkingDirectory '${cwd}' -WindowStyle Hidden`],
+          { stdout: 'ignore', stderr: 'ignore' },
+        )
+      } else {
+        const child = Bun.spawn(['bun', 'run', 'src/index.ts'], {
+          cwd: process.cwd(),
+          stdout: 'ignore',
+          stderr: 'ignore',
+        })
+        child.unref?.()
+      }
+      relaunch = true
+    } catch (err) {
+      console.error('[plugins] spawn gagal (biarkan supervisor yang restart):', err)
+    }
   }
 
   // Kirim pesan terakhir kalau sempat, maksimal 2 detik.
@@ -210,13 +268,13 @@ async function restartProcess(client: Client): Promise<void> {
     if (channel?.isTextBased() && 'send' in channel) {
       await Promise.race([
         (channel.send as (o: unknown) => Promise<unknown>)({
-          content: `♻️ Restart untuk memuat plugin baru — ${relaunch ? 'proses baru sudah diluncurkan' : 'menunggu systemd menghidupkan ulang'}`,
+          content: `♻️ Restart untuk memuat plugin baru — ${systemdManaged ? 'systemd menghidupkan ulang' : relaunch ? 'proses baru sudah diluncurkan' : 'menunggu supervisor'}`,
         }),
         new Promise((r) => setTimeout(r, 2000)),
       ])
     }
   } catch {}
-  process.exit(relaunch ? 0 : 1)
+  process.exit(systemdManaged || relaunch ? 0 : 1)
 }
 
 /** Pasang listener tombol approve/reject (owner-only). */
@@ -235,7 +293,7 @@ export function initPluginManager(client: Client): void {
       if (!key) return void interaction.reply({ content: 'key tidak valid.', flags: MessageFlags.Ephemeral }).catch(() => {})
 
       await interaction.deferUpdate()
-      const result = action === 'approve' ? await approveProposal(client, key) : rejectProposal(key)
+      const result = action === 'approve' ? await approveProposal(client, key) : rejectProposal(key, client)
       await interaction.message.edit({ content: `> ${result}`, components: [] }).catch(() => {})
       console.log(`[plugins] ${action} '${key}' oleh owner: ${result}`)
     } catch (err) {

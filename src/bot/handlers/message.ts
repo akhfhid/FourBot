@@ -73,7 +73,7 @@ export function registerMessageHandlers(client: Client): void {
 
       let reply: string
       try {
-        reply = await aiReply(clean, context, message.author.id)
+        reply = await aiReply(clean, context, message.author.id, message.channelId)
       } catch (err) {
         console.error('[ai] error:', err)
         reply = '⚠️ AI lagi error. Coba lagi nanti ya.'
