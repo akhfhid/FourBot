@@ -9,10 +9,6 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![AI Powered](https://img.shields.io/badge/AI_Powered-10A37F?style=for-the-badge&logo=openai&logoColor=white)
 
-![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
-![Status](https://img.shields.io/badge/status-online-brightgreen?style=flat-square)
-![Made in Indonesia](https://img.shields.io/badge/made%20in-Indonesia-red?style=flat-square)
-
 </div>
 
 ---
@@ -135,17 +131,3 @@ Ketik `/status` dan dapatkan:
 - [ ] Langganan notifikasi episode & chapter terbaru
 - [ ] Lihat log dan restart layanan dari Discord
 - [ ] **FourTune** — bot musik dari keluarga Four
-
----
-
-<div align="center">
-
-### Lisensi
-
-Dirilis di bawah [Lisensi MIT](LICENSE).
-
-<br/>
-
-**Dibuat oleh [akhfhid](https://github.com/akhfhid)**
-
-</div>
