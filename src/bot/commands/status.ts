@@ -98,17 +98,43 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
   const results = groups.flatMap((g) => g.checks).map((r) => mergeDb(r, getStatus(r.service.key)))
 
-  // Baris per project: "FourFlix — 🟢 web 31ms · 🟢 api 28ms"
-  const lines = groups.map(({ project, checks }) => {
-    const parts = checks.map((r) => {
-      const emoji = statusEmoji(r.status)
+  // ---- ringkasan global ----
+  const total = results.length
+  const countUp = results.filter((r) => r.status === 'up').length
+  const countSlow = results.filter((r) => r.status === 'slow').length
+  const countDown = results.filter((r) => r.status === 'down').length
+  const avgLatency = (() => {
+    const ups = results.filter((r) => r.latencyMs !== null) as (CheckResult & { latencyMs: number })[]
+    if (ups.length === 0) return null
+    return Math.round(ups.reduce((a, r) => a + r.latencyMs, 0) / ups.length)
+  })()
+
+  const summaryParts = [`${countUp}/${total} up`]
+  if (countSlow > 0) summaryParts.push(`${countSlow} slow`)
+  if (countDown > 0) summaryParts.push(`${countDown} down`)
+  if (avgLatency !== null) summaryParts.push(`rata-rata ${avgLatency}ms`)
+
+  const headline =
+    countDown === 0
+      ? `**Semua service sehat** — ${summaryParts.join(' · ')}`
+      : `**${countDown} dari ${total} service down** — ${summaryParts.join(' · ')}`
+
+  // ---- field per project (grid 2x2) ----
+  const fields = groups.map(({ project, checks }, i) => {
+    const rows = checks.map((r) => {
       if (r.status === 'down') {
         const since = r.downSince ? secondsSince(r.downSince) : null
-        return `${emoji} ${r.service.kind} DOWN${since !== null ? ` ${formatDuration(since)}` : ''}`
+        return `\`${r.service.kind.padEnd(4)}\` DOWN${since !== null ? ` ${formatDuration(since)}` : ''}`
       }
-      return `${emoji} ${r.service.kind} ${r.latencyMs ?? '?'}ms`
+      return `\`${r.service.kind.padEnd(4)}\` ${r.status === 'slow' ? 'SLOW' : 'UP'} **${r.latencyMs ?? '?'}ms**`
     })
-    return `**${project.label}** — ${parts.join(' · ')}`
+
+    return {
+      name: project.label,
+      value: rows.join('\n'),
+      // 2 project per baris: inline kecuali tiap pasangan terakhir.
+      inline: !(groups.length >= 2 && i % 2 === 1),
+    }
   })
 
   const anyDown = results.some((r) => r.status === 'down')
@@ -117,10 +143,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
   const uptimeS = Math.floor(process.uptime())
   const embed = statusEmbed({
-    title: '📊 FourBot Status',
-    description: lines.join('\n') || '_Tidak ada service untuk profile ini._',
+    title: 'Four Project — Status',
+    description: headline,
     color,
-    footer: `profile: ${scope} · uptime: ${formatDuration(uptimeS)}`,
+    fields,
+    footer: `FourBot · profile ${scope} · uptime ${formatDuration(uptimeS)}`,
   })
 
   await interaction.editReply({ embeds: [embed] })

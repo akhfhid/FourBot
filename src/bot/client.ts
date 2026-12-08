@@ -1,6 +1,7 @@
 import { Client, Events, GatewayIntentBits } from 'discord.js'
 import { config } from '../config'
 import { registerInteractionHandlers } from './handlers/interaction'
+import { registerMessageHandlers } from './handlers/message'
 
 /**
  * Client bot level module. Dibuat sekali di startBot(),
@@ -27,6 +28,7 @@ export async function startBot(): Promise<Client> {
   })
 
   registerInteractionHandlers(client)
+  registerMessageHandlers(client)
 
   client.once(Events.ClientReady, (c) => {
     console.log(`[bot] logged in as ${c.user.tag}`)
