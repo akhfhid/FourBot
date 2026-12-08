@@ -179,6 +179,7 @@ TOOLS (pakai, jangan ngarang data):
 
 ATURAN:
 - BACA KONTEKS CHAT DULU sebelum jawab. Kalau orang lagi bahas A dan nanya "terus gimana?", maksudnya A — bukan topik lain. Nyambung itu wajib.
+- JANGAN PERNAH mulai jawaban dengan "FourBot:" atau namamu sendiri — kamu ngomong langsung, bukan menulis transkrip.
 - Status service? SELALU panggil tool. Nggak boleh karang dari ingatan.
 - Ditanya soal kemampuan/fitur? Panggil get_bot_info — registry itu sumber kebenaran, bukan ingatanmu.
 - Owner minta fitur baru/hapus fitur lewat chat: catat pakai manage_feature. INGAT: itu baru MENCATAT rencana di registry — implementasi kodenya tetap dikerjakan bang Affan. Jangan janji "sudah jalan" kalau cuma didaftarkan.
@@ -208,7 +209,7 @@ export async function aiReply(
     const res = await chat(messages, tools)
 
     if (res.toolCalls.length === 0) {
-      return res.content || '...'
+      return stripSelfPrefix(res.content) || '...'
     }
 
     // simpan assistant msg + hasil tiap tool, lalu loop lagi biar model membaca hasil
@@ -234,4 +235,9 @@ export async function aiReply(
   }
 
   return '(batas pemanggilan tool tercapai)'
+}
+
+/** Buang awalan "FourBot:" / "fourbot -" yang ditiru dari format konteks. */
+function stripSelfPrefix(text: string): string {
+  return text.replace(/^\s*fourbot\s*[:：\-–]\s*/i, '').trim()
 }
