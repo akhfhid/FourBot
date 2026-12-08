@@ -1,111 +1,91 @@
+<div align="center">
+
 # FourBot
 
-> Bot Discord yang jadi pusat operasi ekosistem Four Project — monitoring service, kurir notifikasi, asisten AI, dan **bisa bikin plugin-nya sendiri**.
+**Asisten operasional untuk ekosistem Four Project — hadir langsung di Discord.**
 
-[![Runtime](https://img.shields.io/badge/runtime-Bun-black)](https://bun.sh) [![Discord](https://img.shields.io/badge/lib-discord.js-5865F2)](https://discord.js.org) [![API](https://img.shields.io/badge/http-Elysia-ff8f5a)](https://elysiajs.com) [![DB](https://img.shields.io/badge/db-Bun.sqlite-9cf)](https://bun.sh/docs/api/sqlite)
+Menjaga layanan tetap sehat, menyampaikan kabar penting tepat waktu,
+dan menjawab pertanyaan tim dengan data yang nyata.
+
+</div>
 
 ---
 
-## Kenapa FourBot beda
+## Tentang FourBot
 
-Kebanyakan bot cuma jawab command. FourBot **tahu apa yang dia jagakan**:
+FourBot adalah bot Discord yang berperan sebagai pusat kendali seluruh layanan Four Project. Alih-alih membuka banyak dasbor dan terminal untuk mengetahui kondisi sistem, tim cukup melihat ke satu tempat yang sudah mereka gunakan setiap hari: server Discord.
 
-- Dia nge-ping semua service tiap menit, dan **ngabarin kamu duluan** sebelum user komplain
-- Dia bisa diajak ngobrol (AI) dan **mengambil data asli** lewat tool call — bukan mengarang
-- Dia bisa **menulis kode untuk dirinya sendiri**: kamu minta command baru, dia nulis, kamu approve, langsung jalan — tanpa restart, tanpa deploy manual
+FourBot bekerja di belakang layar tanpa henti. Ia memantau setiap layanan, memberi tahu tim saat ada gangguan, mencatat riwayat insiden, dan dapat diajak berdialog layaknya rekan kerja. Lebih dari itu, FourBot dapat **memperluas kemampuannya sendiri**: anggota komunitas cukup meminta fitur baru, dan setelah disetujui pemilik, fitur tersebut langsung tersedia.
 
-## Fitur
+## Ekosistem yang Dijaga
 
-### Monitoring & Alerting
-- **Health poller** — cek semua service tiap 60 detik (paralel, timeout per-service)
-- Klasifikasi `UP` / `SLOW` / `DOWN` berdasarkan latency & error
-- Alert insiden ke channel admin — dan saat pulih, **pesan alert yang sama diedit** jadi 🟢 recovered + durasi downtime (nol spam)
-- Respons HTTP apa pun (termasuk 404) dihitung hidup — cuma error jaringan, timeout, atau 5xx yang dianggap down
-- `/status` — grid status per project **+ diagram topologi** (core API → 4 app)
+FourBot mengawasi empat platform hiburan dalam keluarga Four Project, masing-masing terdiri dari situs web dan layanan data pendukungnya.
 
-### Notifikasi Antar-Service
-- `POST /notify/:project` — service lain bisa kirim embed ke Discord lewat bot (auth via `X-Notify-Key`)
-- Embed warna & level per project (info/warn/error), audit log ke SQLite
-
-### AI Chat dengan Tool Call
-- Tag atau reply bot → dijawab AI (GLM 5.3 Flash via provider OpenAI-compatible)
-- Baca konteks 14 pesan terakhir, jadi obrolannya nyambung
-- Tools: `get_service_status` (live check), `get_incidents`, `get_bot_info`, `list_plugins` (command per server), `manage_feature`, `remove_plugin`, `propose_plugin`
-- Persona bisa diset lewat system prompt dinamis (owner dikenali via `OWNER_ID`)
-
-### Self-Implementation (bintang utamanya)
-```
-user   : @FourBot bikinin command /dice dong
-bot    : menulis kode plugin lengkap
-       : "aku izin dulu ke @owner ya"
-owner  : klik [✅ Approve] di channel admin
-bot    : validasi → hot-load → command langsung aktif
-       : kabarin balik ke channel: "/dice udah jadi!"
-```
-- **Per-guild**: command baru cuma aktif di server tempat dia dibuat — server lain tidak melihatnya
-- **Owner lintas server**: owner bisa approve & menghapus plugin di guild mana pun
-- **Sandbox**: kode plugin dilarang akses filesystem, network, `eval`, dan env — divalidasi otomatis sebelum aktif
-- **Rollback otomatis**: import gagal → file dibuang, registry bersih, bot tetap hidup
-- **Tahan restart**: proposal pending disimpan ke disk, otomatis di-restore + embed approve dikirim ulang saat bot nyala lagi
-- **Hapus dengan konfirmasi**: command yang sama di beberapa server → bot nanya dulu mau hapus yang mana
-
-### HTTP API (Elysia)
-| Endpoint | Keterangan |
+| Platform | Fokus |
 |---|---|
-| `GET /health` | status bot (uptime, discord, db) |
-| `GET /status` | status semua service (JSON, auth) |
-| `POST /notify/:project` | kirim notifikasi (auth `X-Notify-Key`) |
+| **FourFlix** | Streaming film dan serial |
+| **FourNime** | Streaming anime dengan subtitle Indonesia |
+| **FourComic** | Perpustakaan manga, manhwa, manhua, dan komik barat |
+| **FourHua** | Streaming donghua dengan subtitle Indonesia |
 
-## Stack
+Menambahkan platform baru ke dalam pengawasan cukup dilakukan sekali, dan seluruh fitur FourBot otomatis ikut menjangkaunya.
 
-- **Bun** — runtime + SQLite built-in
-- **Elysia** — HTTP API
-- **discord.js** — gateway & slash command
-- **Plugin system** — dynamic `import()`, hot-load, sandbox validator
+## Kemampuan Utama
 
-## Menjalankan
+### Pemantauan Layanan Tanpa Henti
+FourBot memeriksa kesehatan setiap layanan secara berkala dan mengelompokkannya ke dalam tiga kondisi: **sehat**, **lambat**, atau **tidak dapat diakses**. Dengan satu perintah `/status`, tim mendapatkan ringkasan menyeluruh lengkap dengan peta hubungan antar layanan, sehingga sumber masalah dapat dikenali dalam sekejap.
 
-```bash
-bun install
-cp env.example .env   # isi token Discord, channel, OWNER_ID, API key AI
-bun run dev
-```
+### Peringatan Dini yang Rapi
+Ketika sebuah layanan bermasalah, FourBot segera mengirimkan peringatan ke kanal admin — sering kali sebelum pengguna sempat menyadarinya. Saat layanan kembali normal, pesan peringatan yang sama diperbarui menjadi status pulih beserta lama gangguannya. Hasilnya, kanal tetap bersih dan riwayat setiap insiden mudah ditelusuri.
 
-Slash command didaftarkan per-guild (instan) secara otomatis saat bot start — atau manual:
+### Pusat Notifikasi Lintas Platform
+Setiap platform dalam ekosistem dapat mengirimkan kabar melalui FourBot — mulai dari informasi rutin hingga peringatan kritis. Semua pesan ditampilkan dengan identitas warna masing-masing platform dan diarsipkan untuk keperluan audit.
 
-```bash
-bun run src/bot/deploy-commands.ts
-```
+### Asisten Percakapan Berbasis AI
+Cukup sebut atau balas pesan FourBot, dan ia akan menanggapi dengan bahasa yang natural. FourBot memahami alur obrolan yang sedang berlangsung dan, yang terpenting, **tidak mengarang jawaban**: ketika ditanya tentang kondisi layanan, insiden, atau kemampuannya sendiri, ia mengambil data terkini secara langsung sebelum menjawab.
 
-## Struktur
+### Fitur Baru Berdasarkan Permintaan
+Inilah keunggulan utama FourBot. Siapa pun di server dapat meminta perintah baru melalui percakapan biasa:
 
-```
-src/
-├── index.ts              # entrypoint
-├── config.ts             # env + validasi
-├── bot/
-│   ├── client.ts         # discord.js client
-│   ├── commands/         # /status, /ping + registry plugin
-│   └── handlers/         # interaksi & message (AI trigger)
-├── api/                  # Elysia: /health, /status, /notify/:project
-├── monitor/              # health poller + checker
-├── ai/                   # LLM client + tools
-├── plugins/              # self-implementation: loader, manager, sandbox
-│   └── pending/          # proposal menunggu approve
-└── lib/                  # registry project, sqlite, embed
-```
+> **Anggota:** FourBot, tolong buatkan perintah untuk melempar dadu.
+> **FourBot:** Siap, rancangannya sudah saya siapkan. Saya mintakan persetujuan pemilik terlebih dahulu.
+> *Pemilik menekan tombol **Setujui** di kanal admin.*
+> **FourBot:** Perintah `/dice` sudah aktif dan siap digunakan!
 
-## Roadmap
+Tidak perlu memulai ulang bot, tidak perlu proses rilis manual. Fitur baru hanya aktif di server tempat permintaan dibuat, sehingga setiap komunitas memiliki koleksi perintahnya sendiri.
 
-- [x] Monitoring + alerting anti-spam
-- [x] Notify API antar project
-- [x] AI chat + tool call
-- [x] Self-implementation plugin per-guild
-- [ ] `/content` — jelajah katalog 4 project dari Discord
-- [ ] `/subscribe` — notifikasi rilis episode/chapter baru
-- [ ] `/logs` & `/restart` service dari Discord
-- [ ] FourTune — bot musik (project terpisah)
+## Keamanan dan Kendali
+
+Kemampuan untuk berkembang sendiri diimbangi dengan pengamanan berlapis:
+
+- **Persetujuan pemilik** — Setiap fitur baru wajib disetujui pemilik sebelum aktif. Hanya pemilik yang dapat menyetujui, menolak, atau menghapus fitur.
+- **Lingkungan terbatas** — Fitur baru diperiksa secara otomatis dan tidak diizinkan mengakses berkas, jaringan, maupun data rahasia sistem.
+- **Pemulihan otomatis** — Jika sebuah fitur gagal dimuat, FourBot membatalkannya dengan bersih dan tetap berjalan normal.
+- **Tahan gangguan** — Permintaan yang belum diputuskan tetap tersimpan meskipun bot dimulai ulang, lalu diajukan kembali secara otomatis.
+- **Kendali lintas server** — Pemilik dapat mengelola fitur di seluruh server dari satu tempat, dengan konfirmasi sebelum penghapusan.
+
+## Teknologi
+
+FourBot dibangun dengan teknologi modern yang ringan dan cepat:
+
+- **TypeScript** sebagai bahasa pemrograman
+- **Bun** sebagai lingkungan eksekusi
+- **discord.js** untuk integrasi dengan Discord
+- **Elysia** untuk layanan web pendukung
+- **SQLite** untuk penyimpanan data
+- **Model bahasa (LLM)** untuk kemampuan percakapan
+
+## Rencana Pengembangan
+
+- [x] Pemantauan layanan dan peringatan otomatis
+- [x] Pusat notifikasi lintas platform
+- [x] Asisten percakapan berbasis AI
+- [x] Fitur baru berdasarkan permintaan, per server
+- [ ] Penjelajahan katalog seluruh platform langsung dari Discord
+- [ ] Langganan pemberitahuan rilis episode dan chapter terbaru
+- [ ] Pengelolaan layanan (log dan mulai ulang) dari Discord
+- [ ] FourTune — bot musik dalam keluarga Four Project
 
 ## Lisensi
 
-MIT
+Dirilis di bawah lisensi MIT.
