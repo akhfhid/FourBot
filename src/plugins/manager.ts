@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, unlinkSync, existsSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, unlinkSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client, REST, Routes, ButtonStyle, MessageFlags, type Interaction } from 'discord.js'
 import { config } from '../config'
@@ -88,13 +88,19 @@ export function validateProposal(input: ProposeInput): { ok: true; key: string }
   return { ok: true, key }
 }
 
-/** Tulis file pending dan kirim embed approve/reject ke channel admin. */
+/** Tulis file pending + metadata json (biar selamat dari restart), kirim embed approve/reject ke channel admin. */
 export async function proposePlugin(client: Client, input: ProposeInput): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
   const v = validateProposal(input)
   if (!v.ok) return v
 
   const pendingFile = join(PENDING_DIR, `${v.key}.plugin.ts`)
+  const metaFile = join(PENDING_DIR, `${v.key}.json`)
   writeFileSync(pendingFile, input.code, 'utf8')
+  writeFileSync(
+    metaFile,
+    JSON.stringify({ key: v.key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null }),
+    'utf8',
+  )
 
   const preview = input.code.length > 1400 ? input.code.slice(0, 1400) + '\n// ... (dipotong)' : input.code
   const channel = await client.channels.fetch(config.adminChannelId).catch(() => null)
@@ -126,7 +132,9 @@ export async function proposePlugin(client: Client, input: ProposeInput): Promis
   })
 
   proposals.set(v.key, { key: v.key, label: input.label, code: input.code, description: input.description, proposedBy: input.proposedBy, pendingFile, originChannelId: input.originChannelId, messageId: msg.id })
-  console.log(`[plugins] proposal '${v.key}' menunggu approve`)
+  // simpan messageId ke metadata juga, biar restore bisa cek pesan lama
+  writeFileSync(metaFile, JSON.stringify({ key: v.key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null, messageId: msg.id }), 'utf8')
+  console.log(`[plugins] proposal '${v.key}' menunggu approve (metadata tersimpan di ${metaFile})`)
   return { ok: true, key: v.key }
 }
 
@@ -136,10 +144,27 @@ export function getPendingCode(key: string): string | null {
   return existsSync(f) ? readFileSync(f, 'utf8') : null
 }
 
+/** Muat metadata proposal dari disk (kalau proses baru selesai restart). */
+function loadMeta(key: string): Partial<Proposal> {
+  const metaFile = join(PENDING_DIR, `${key}.json`)
+  try {
+    return JSON.parse(readFileSync(metaFile, 'utf8')) as Partial<Proposal>
+  } catch {
+    return {}
+  }
+}
+
+function deleteMeta(key: string): void {
+  try {
+    unlinkSync(join(PENDING_DIR, `${key}.json`))
+  } catch {}
+}
+
 /** Approve: pindahkan pending -> aktif, hot-load langsung ke registry (tanpa restart). */
 async function approveProposal(client: Client, key: string): Promise<string> {
-  const p = proposals.get(key)
-  const pendingFile = p?.pendingFile ?? join(PENDING_DIR, `${key}.plugin.ts`)
+  // Metadata bisa hilang dari memori (setelah restart) — ambil dari disk.
+  const p = proposals.get(key) ?? { key, pendingFile: join(PENDING_DIR, `${key}.plugin.ts`), ...loadMeta(key) } as Proposal
+  const pendingFile = p.pendingFile ?? join(PENDING_DIR, `${key}.plugin.ts`)
   if (!existsSync(pendingFile)) return `Tidak ada file pending untuk '${key}'.`
 
   const activeFile = join(SELF_DIR, `${key}.plugin.ts`)
@@ -153,6 +178,7 @@ async function approveProposal(client: Client, key: string): Promise<string> {
 
     writeFileSync(activeFile, readFileSync(pendingFile, 'utf8'), 'utf8')
     unlinkSync(pendingFile)
+    deleteMeta(key)
     proposals.delete(key)
 
     // ---- HOT LOAD: daftarkan langsung ke registry command runtime ----
@@ -188,6 +214,7 @@ async function approveProposal(client: Client, key: string): Promise<string> {
     // Hot load gagal (mis. sintaks error yang lolos scan) — rollback bersih.
     if (existsSync(activeFile)) unlinkSync(activeFile)
     if (existsSync(pendingFile)) unlinkSync(pendingFile)
+    deleteMeta(key)
     proposals.delete(key)
     const { commands } = await import('../bot/commands')
     if (commands.has(key)) commands.delete(key)
@@ -216,8 +243,9 @@ async function approveProposal(client: Client, key: string): Promise<string> {
 
 /** Tolak proposal + kabarin channel asal. */
 function rejectProposal(key: string, client?: Client): string {
-  const p = proposals.get(key)
-  if (p && existsSync(p.pendingFile)) unlinkSync(p.pendingFile)
+  const p = proposals.get(key) ?? { key, pendingFile: join(PENDING_DIR, `${key}.plugin.ts`), ...loadMeta(key) } as Proposal
+  if (existsSync(p.pendingFile)) unlinkSync(p.pendingFile)
+  deleteMeta(key)
   proposals.delete(key)
 
   if (p?.originChannelId && client) {
@@ -280,8 +308,77 @@ async function restartProcess(client: Client): Promise<void> {
   process.exit(systemdManaged || relaunch ? 0 : 1)
 }
 
+/**
+ * Restore proposal yang pending saat bot mati/restart:
+ * muat metadata dari disk + kirim ulang embed approve kalau pesan aslinya nggak ada.
+ */
+async function restorePendingProposals(client: Client): Promise<void> {
+  if (!existsSync(PENDING_DIR)) return
+  const jsons = readdirSync(PENDING_DIR).filter((f) => f.endsWith('.json'))
+  for (const jf of jsons) {
+    const key = jf.replace('.json', '')
+    const meta = loadMeta(key)
+    const pendingFile = join(PENDING_DIR, `${key}.plugin.ts`)
+    if (!existsSync(pendingFile)) {
+      deleteMeta(key)
+      continue
+    }
+    const code = readFileSync(pendingFile, 'utf8')
+    proposals.set(key, {
+      key,
+      label: meta.label ?? `Plugin ${key}`,
+      code,
+      description: meta.description ?? '',
+      proposedBy: meta.proposedBy ?? config.ownerId,
+      pendingFile,
+      originChannelId: meta.originChannelId,
+    })
+    console.log(`[plugins] proposal '${key}' di-restore dari disk`)
+
+    // Coba kirim ulang embed approve (kalau pesan lama nggak ketemu).
+    try {
+      const channel = await client.channels.fetch(config.adminChannelId)
+      if (channel?.isTextBased() && 'send' in channel) {
+        if (meta.messageId) {
+          const old = await channel.messages.fetch(meta.messageId).catch(() => null)
+          if (old && old.components.length > 0) continue // masih ada, jangan spam
+        }
+        const preview = code.length > 1400 ? code.slice(0, 1400) + '\n// ... (dipotong)' : code
+        const msg = await channel.send({
+          content: `<@${meta.proposedBy ?? config.ownerId}> proposal plugin '**${meta.label ?? key}**' belum diberesin (bot sempat restart) — tolong diputusin ya`,
+          embeds: [
+            {
+              title: `🧩 Plugin: ${meta.label ?? key} (${key})`,
+              description: meta.description || '-',
+              fields: [{ name: 'Kode (preview)', value: `\`\`\`ts\n${preview}\n\`\`\`` }],
+              footer: { text: `usul dari: ${meta.proposedBy ?? config.ownerId} · file: pending/${key}.plugin.ts` },
+              color: 0xfeb737,
+            },
+          ],
+          components: [
+            {
+              type: 1,
+              components: [
+                { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${key}`, emoji: undefined },
+                { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${key}`, emoji: undefined },
+              ],
+            },
+          ],
+        })
+        const p = proposals.get(key)
+        if (p) p.messageId = msg.id
+      }
+    } catch (err) {
+      console.error(`[plugins] gagal kirim ulang embed proposal '${key}':`, err)
+    }
+  }
+}
+
 /** Pasang listener tombol approve/reject (owner-only). */
 export function initPluginManager(client: Client): void {
+  client.once('ready', () => {
+    void restorePendingProposals(client).catch((err) => console.error('[plugins] restore gagal:', err))
+  })
   client.on('interactionCreate', async (interaction: Interaction) => {
     try {
       if (!interaction.isButton()) return
