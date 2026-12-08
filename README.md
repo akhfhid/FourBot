@@ -2,12 +2,6 @@
 
 <img src="assets/fourbot-banner.svg" alt="FourBot — Fourppan x Discord" width="100%" />
 
-<a href="https://github.com/akhfhid/FourBot">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=5865F2&center=true&vCenter=true&width=600&lines=Jaga+layanan+24%2F7;Ngobrol+pakai+AI;Bikin+command+baru+sendiri;Approve+sekali+klik%2C+langsung+jalan" alt="Typing SVG" />
-</a>
-
-<br/>
-
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white)
 ![discord.js](https://img.shields.io/badge/discord.js-5865F2?style=for-the-badge&logo=discord&logoColor=white)
@@ -153,7 +147,5 @@ Dirilis di bawah [Lisensi MIT](LICENSE).
 <br/>
 
 **Dibuat oleh [akhfhid](https://github.com/akhfhid)**
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:F47FFF,100:5865F2&height=120&section=footer" alt="footer" width="100%" />
 
 </div>
