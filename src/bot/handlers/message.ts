@@ -1,6 +1,13 @@
 import type { Client, Message } from 'discord.js'
 import { aiReply } from '../../ai/tools'
 import type { ChatMessage } from '../../ai/llm'
+import { listFeatures } from '../../lib/db'
+
+/** Fitur ai-chat dimatikan lewat registry? Kalo iya, diam. */
+function aiChatEnabled(): boolean {
+  const f = listFeatures().find((x) => x.key === 'ai-chat')
+  return !f || f.status === 'on'
+}
 
 /** Ambil konteks percakapan channel (beberapa pesan terakhir). */
 async function buildContext(message: Message, limit = 14): Promise<ChatMessage[]> {
@@ -41,6 +48,7 @@ export function registerMessageHandlers(client: Client): void {
   client.on('messageCreate', async (message) => {
     try {
       if (message.author.bot) return
+      if (!aiChatEnabled()) return
       if (!message.mentions.users.has(client.user!.id) && !(await isReplyToBot(message, client))) return
 
       const clean = message.content.replace(/<@!?\d+>/g, '').trim() || '(tag tanpa teks)'
@@ -51,7 +59,7 @@ export function registerMessageHandlers(client: Client): void {
 
       let reply: string
       try {
-        reply = await aiReply(clean, context)
+        reply = await aiReply(clean, context, message.author.id)
       } catch (err) {
         console.error('[ai] error:', err)
         reply = '⚠️ AI lagi error. Coba lagi nanti ya.'

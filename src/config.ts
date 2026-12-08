@@ -10,6 +10,9 @@ export const config = {
   port: Number(process.env.PORT ?? 3011),
   dbPath: process.env.DB_PATH ?? 'data/fourbot.sqlite',
 
+  /** User ID Discord pemilik bot (kontrol penuh: kelola fitur, dsb). */
+  ownerId: process.env.OWNER_ID ?? '',
+
   /** 'all' atau key satu project (fourflix | fournime | fourcomic | fourhua). */
   profile: process.env.FOURBOT_PROFILE ?? 'all',
 
@@ -29,5 +32,6 @@ export function validateConfig(): string[] {
   if (!config.adminChannelId) errors.push('CH_ADMIN belum diisi')
   if (!config.logChannelId) errors.push('CH_LOG belum diisi')
   if (!Projects.isProfile(config.profile)) errors.push(`FOURBOT_PROFILE tidak valid: ${config.profile}`)
+  if (!config.ownerId) errors.push('OWNER_ID belum diisi (user ID Discord pemilik bot)')
   return errors
 }

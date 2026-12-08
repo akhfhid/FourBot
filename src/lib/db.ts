@@ -49,9 +49,21 @@ const migrations: string[] = [
     notify_key       TEXT
   );
 
+
   CREATE INDEX IF NOT EXISTS idx_incident_service
     ON incident_history (service_key, started_at DESC);
   `,
+  // v2: registry fitur (untuk AI self-knowledge)
+  `
+  CREATE TABLE IF NOT EXISTS features (
+    key         TEXT PRIMARY KEY,             -- 'health-poller', 'notify-api', dst
+    label       TEXT NOT NULL,
+    description TEXT,
+    status      TEXT NOT NULL DEFAULT 'on',   -- on | off
+    kind        TEXT NOT NULL DEFAULT 'builtin', -- builtin | dynamic (dibuat lewat chat AI)
+    created_by  TEXT,                          -- owner / user id
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );`,
 ]
 
 export function migrate(): void {
@@ -68,6 +80,7 @@ export function migrate(): void {
     })()
     console.log(`[db] migration v${version} applied`)
   })
+  seedFeatures()
 }
 
 // ---------- helper service_status ----------
@@ -139,4 +152,61 @@ export function logNotification(row: {
     `INSERT INTO notification_log (project, event, level, title, message, data, message_id)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   ).run(row.project, row.event, row.level, row.title ?? null, row.message ?? null, row.data ? JSON.stringify(row.data) : null, row.messageId ?? null)
+}
+
+// ---------- helper features (registry fitur untuk AI) ----------
+
+export interface FeatureRow {
+  key: string
+  label: string
+  description: string | null
+  status: 'on' | 'off'
+  kind: 'builtin' | 'dynamic'
+  created_by: string | null
+  created_at: string
+}
+
+/** Seed fitur bawaan — idempotent, hanya insert yang belum ada. */
+export function seedFeatures(): void {
+  const builtin: [string, string, string][] = [
+    ['health-poller', 'Health Poller', 'Cek live semua service tiap 60 detik, kirim alert ke channel admin saat ada yang down/slow/recovered.'],
+    ['slash-commands', 'Slash Commands', '/status (cek live semua service + filter project), /ping (latency bot).'],
+    ['notify-api', 'Notify API', 'POST /notify/:project dengan header X-Notify-Key — service lain bisa kirim notifikasi ke Discord lewat bot.'],
+    ['ai-chat', 'AI Chat', 'Tag atau reply bot -> dia jawab pakai AI (kenari/solar-mini-4-5) dengan akses tool status/insiden.'],
+    ['ops-api', 'Ops API', 'GET /health dan GET /status (JSON) untuk monitoring eksternal.'],
+  ]
+  const insert = db.query(
+    `INSERT OR IGNORE INTO features (key, label, description, status, kind, created_by)
+     VALUES (?, ?, ?, 'on', 'builtin', 'system')`,
+  )
+  for (const [key, label, description] of builtin) insert.run(key, label, description)
+}
+
+export function listFeatures(): FeatureRow[] {
+  return db.query<FeatureRow, []>('SELECT * FROM features ORDER BY kind, key').all()
+}
+
+export function upsertFeature(f: {
+  key: string
+  label: string
+  description?: string
+  status?: 'on' | 'off'
+  kind?: 'builtin' | 'dynamic'
+  createdBy?: string
+}): void {
+  db.query(
+    `INSERT INTO features (key, label, description, status, kind, created_by)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET
+       label = excluded.label,
+       description = excluded.description,
+       status = excluded.status,
+       kind = excluded.kind,
+       created_by = excluded.created_by`,
+  ).run(f.key, f.label, f.description ?? null, f.status ?? 'on', f.kind ?? 'dynamic', f.createdBy ?? null)
+}
+
+export function deleteFeature(key: string): boolean {
+  const r = db.query('DELETE FROM features WHERE key = ? AND kind = ?').run(key, 'dynamic')
+  return r.changes > 0
 }

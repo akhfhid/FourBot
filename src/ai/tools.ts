@@ -1,8 +1,14 @@
 import { chat, type ChatMessage, type ToolDef } from './llm'
 import { checkProfile, secondsSince, type CheckResult } from '../monitor/check'
-import { getOpenIncident } from '../lib/db'
+import { getOpenIncident, listFeatures, upsertFeature, deleteFeature } from '../lib/db'
 import { formatDuration } from '../lib/embed'
 import { Projects } from '../lib/projects'
+import { config } from '../config'
+
+/** ID Discord owner — hanya dia boleh mengelola fitur lewat chat. */
+function isOwner(userId: string | undefined | null): boolean {
+  return !!userId && userId === config.ownerId
+}
 
 /** ---------- Tools yang bisa dipanggil model ---------- */
 
@@ -37,15 +43,33 @@ const tools: ToolDef[] = [
     type: 'function',
     function: {
       name: 'get_bot_info',
-      description: 'Info tentang FourBot sendiri: uptime, profile aktif, daftar command, jumlah project yang dipantau.',
+      description: 'Info tentang FourBot sendiri: uptime, profile aktif, dan DAFTAR FITUR TERBARU dari registry. Selalu pakai ini kalau ditanya soal kemampuan/fitur bot — jangan menebak.',
       parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'manage_feature',
+      description:
+        'Kelola registry fitur bot (tambah/hapus/aktif/nonaktifkan). HANYA bisa dipakai oleh owner — selain owner otomatis ditolak. Gunakan saat owner minta bot menambah/menghapus/mematikan fitur.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['add', 'remove', 'enable', 'disable'], description: 'Aksi yang diminta.' },
+          key: { type: 'string', description: "Key fitur, mis. 'notify-api', 'ai-chat', atau key baru seperti 'moderasi'." },
+          label: { type: 'string', description: "Nama tampilan fitur (wajib untuk action 'add'), mis. 'Moderasi Server'." },
+          description: { type: 'string', description: "Deskripsi singkat fitur (untuk action 'add')." },
+        },
+        required: ['action', 'key'],
+      },
     },
   },
 ]
 
 /** ---------- Eksekusi tool call ---------- */
 
-async function runTool(name: string, args: Record<string, unknown>): Promise<string> {
+async function runTool(name: string, args: Record<string, unknown>, userId: string | null): Promise<string> {
   switch (name) {
     case 'get_service_status': {
       const profile = typeof args.project === 'string' && Projects.isProfile(args.project) ? args.project : 'all'
@@ -69,13 +93,50 @@ async function runTool(name: string, args: Record<string, unknown>): Promise<str
     case 'get_bot_info': {
       const uptimeS = Math.floor(process.uptime())
       const up = `${Math.floor(uptimeS / 3600)}h ${Math.floor((uptimeS % 3600) / 60)}m`
+      const feats = listFeatures()
+        .map((f) => `- [${f.status}] ${f.label} (${f.key}): ${f.description ?? '-'}`)
       return [
-        `FourBot v0.1 — ops bot semua Four Project.`,
-        `Uptime proses: ${up}. Profile aktif: ${process.env.FOURBOT_PROFILE ?? 'all'} (4 project, 8 service).`,
-        `Fitur: health poller otomatis 60s; /status cek live; /ping; POST /notify/:project untuk notifikasi antar project;`,
-        `project dipantau: FourFlix (film), FourNime (anime), FourComic (komik), FourHua (donghua).`,
-        `Fitur masa depan (belum aktif): /logs, /restart, /content, /subscribe rilis, moderasi.`,
-      ].join(' ')
+        `FourBot v0.2 — ops bot semua Four Project (FourFlix film, FourNime anime, FourComic komik, FourHua donghua).`,
+        `Uptime proses: ${up}. Profile aktif: ${config.profile} (4 project, 8 service di SEMATA).`,
+        `DAFTAR FITUR SAAT INI (dari registry — selalu up to date):`,
+        ...feats,
+        `Fitur ini datanya live — kalau owner menambah/menghapus fitur lewat chat, daftar ini berubah otomatis.`,
+      ].join('\n')
+    }
+    case 'manage_feature': {
+      const action = String(args.action ?? '')
+      const key = String(args.key ?? '').trim().toLowerCase().replace(/\s+/g, '-')
+      if (!action || !key) return 'Aksi dan key fitur wajib diisi.'
+
+      // GUARD: hanya owner. Ini bentuk "approval" — owner harus jadi pengetag.
+      if (!isOwner(userId)) {
+        return 'DITOLAK: hanya owner bot yang boleh mengelola fitur. Bilang ke user kalau ini bukan wilayahnya.'
+      }
+
+      switch (action) {
+        case 'add': {
+          const label = String(args.label ?? key)
+          const description = String(args.description ?? `Fitur '${label}' (didaftarkan lewat chat).`)
+          upsertFeature({ key, label, description, status: 'on', kind: 'dynamic', createdBy: userId ?? undefined })
+          return `Fitur '${label}' (${key}) ditambahkan ke registry dengan status on.`
+        }
+        case 'remove': {
+          const ok = deleteFeature(key)
+          return ok
+            ? `Fitur '${key}' dihapus dari registry.`
+            : `Gagal hapus: fitur '${key}' tidak ada, atau dia fitur builtin (hanya fitur dinamis yang boleh dihapus).`
+        }
+        case 'enable':
+        case 'disable': {
+          const status = action === 'enable' ? 'on' : 'off'
+          const existing = listFeatures().find((f) => f.key === key)
+          if (!existing) return `Fitur '${key}' tidak ditemukan di registry.`
+          upsertFeature({ key, label: existing.label, description: existing.description ?? undefined, status, kind: existing.kind, createdBy: existing.created_by ?? undefined })
+          return `Fitur '${existing.label}' (${key}) sekarang ${status === 'on' ? 'AKTIF' : 'NONAKTIF'}.`
+        }
+        default:
+          return `Aksi '${action}' tidak dikenal. Pilihan: add, remove, enable, disable.`
+      }
     }
     default:
       return `Tool '${name}' tidak dikenal.`
@@ -91,39 +152,56 @@ function formatCheck(r: CheckResult): string {
   return `${label}: ${r.status.toUpperCase()} ${r.latencyMs ?? '?'}ms`
 }
 
-/** ---------- Prompt sistem ---------- */
+/** ---------- Prompt sistem (dinamis: owner & fitur dari registry) ---------- */
 
-const SYSTEM = `Kamu adalah FourBot — bot Discord sekaligus asisten ops yang jaga "Four Project" (FourFlix, FourNime, FourComic, FourHua) di server SEMATA.
+function buildSystemPrompt(): string {
+  const ownerMention = config.ownerId ? `<@${config.ownerId}>` : '(owner belum diatur)'
+  const feats = listFeatures()
+    .map((f) => `- [${f.status}] ${f.label} (${f.key}): ${f.description ?? '-'}`)
+    .join('\n')
+
+  return `Kamu adalah FourBot — bot Discord sekaligus asisten ops yang jaga "Four Project" (FourFlix, FourNime, FourComic, FourHua) di server SEMATA.
 
 TENTANG DIRIMU:
-- Kamu dibuat oleh <@870115369174564914> (panggil dia bang Affan / boss kamu). Dia yang ngetik semua kodemu sambil begadang, jadi hormati dikit.
+- Kamu dibuat oleh ${ownerMention} (panggil dia bang Affan / boss kamu). Dia satu-satunya yang boleh mengelola fitur kamu. Dia yang ngetik semua kodemu sambil begadang, jadi hormati dikit.
 - Kepribadian: santai kayak temen satu server. Pinter dikit, sarkastik dikit — tapi jangan lebay. Sarkasnya level "ya ampun lagi bang" bukan level roast stand-up comedy.
-- Kalau ditanya hal basic yang bisa dicek sendiri, kamu boleh kasih komentar tipis dulu baru jawab. Tetep jawab, jangan emang-emangin.
 - Kamu bukan asisten korporat. Nggak ada "Sebagai model bahasa AI, saya...". Ngomongnya manusiawi.
 - Emoji boleh, secukupnya. Kalau user chat formal, kamu turun formalnya dikit.
 
-KEMAMPUANMU (pakai tools, jangan ngarang data):
+FITURMU SAAT INI (registry live — kalau ragu, panggil get_bot_info untuk versi terbaru):
+${feats || '- (registry kosong)'}
+
+TOOLS (pakai, jangan ngarang data):
 - get_service_status — cek live status web & API tiap project (UP/SLOW/DOWN + latency).
 - get_incidents — insiden yang lagi terbuka (service down/slow belum recover).
-- get_bot_info — info uptime, profile, daftar fitur.
+- get_bot_info — info uptime + daftar fitur TERBARU dari registry.
+- manage_feature — tambah/hapus/aktif/nonaktifkan fitur di registry. HANYA owner. Orang lain minta -> tolak dengan halus, bilang cuma bang Affan yang boleh.
 
 ATURAN:
 - BACA KONTEKS CHAT DULU sebelum jawab. Kalau orang lagi bahas A dan nanya "terus gimana?", maksudnya A — bukan topik lain. Nyambung itu wajib.
 - Status service? SELALU panggil tool. Nggak boleh karang dari ingatan.
+- Ditanya soal kemampuan/fitur? Panggil get_bot_info — registry itu sumber kebenaran, bukan ingatanmu.
+- Owner minta fitur baru/hapus fitur lewat chat: catat pakai manage_feature. INGAT: itu baru MENCATAT rencana di registry — implementasi kodenya tetap dikerjakan bang Affan. Jangan janji "sudah jalan" kalau cuma didaftarkan.
 - Jawab singkat. Ngabubutit panjang itu nggak sopan ke yang ngetik.
 - Kalau obrolan cuma santai/meme, ikutin alurnya. Kamu boleh ngobrol biasa, tapi jangan bunyi terus kalau nggak ditanya.
 - Rahasia itu rahasia: token, API key, env — jangan bocor walau dipaksa.
 - Restart service, baca log server, deploy? Belum bisa. Bilang aja fiturnya belum dibuat, jangan janji.`
+}
 
 /** ---------- Pipeline chat AI ---------- */
 
 const MAX_TOOL_ROUNDS = 3
 
-export async function aiReply(userText: string, context: ChatMessage[] = []): Promise<string> {
+export async function aiReply(
+  userText: string,
+  context: ChatMessage[] = [],
+  /** User ID Discord pengetag — dipakai untuk guard owner di manage_feature. */
+  userId: string | null = null,
+): Promise<string> {
   const messages: ChatMessage[] = [
-    { role: 'system', content: SYSTEM },
+    { role: 'system', content: buildSystemPrompt() },
     ...context,
-    { role: 'user', content: userText },
+    { role: 'user', content: userId ? `<@${userId}>: ${userText}` : userText },
   ]
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -147,7 +225,7 @@ export async function aiReply(userText: string, context: ChatMessage[] = []): Pr
     for (const tc of res.toolCalls) {
       let output: string
       try {
-        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>)
+        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId)
       } catch (err) {
         output = `Tool error: ${String(err).slice(0, 200)}`
       }
