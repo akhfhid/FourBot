@@ -1,4 +1,4 @@
-import { Client, Events, GatewayIntentBits } from 'discord.js'
+import { Client, Events, GatewayIntentBits, REST, Routes } from 'discord.js'
 import { config } from '../config'
 import { registerInteractionHandlers } from './handlers/interaction'
 import { registerMessageHandlers } from './handlers/message'
@@ -37,6 +37,19 @@ export async function startBot(): Promise<Client> {
     console.log(`[bot] logged in as ${c.user.tag}`)
     try {
       await ensurePluginsLoaded()
+      // Sinkronkan command per-guild biar plugin yang di-approve langsung muncul instan.
+      try {
+        const { commandDataAsync } = await import('./commands')
+        const body = await commandDataAsync()
+        const clientId = c.application.id
+        const rest = new REST().setToken(config.discordToken)
+        await Promise.allSettled(
+          c.guilds.cache.map((g) => rest.put(Routes.applicationGuildCommands(clientId, g.id), { body })),
+        )
+        console.log(`[plugins] command tersinkron instan ke ${c.guilds.cache.size} guild`)
+      } catch (err) {
+        console.error('[plugins] sinkronisasi guild command gagal:', err)
+      }
     } catch (err) {
       console.error('[bot] gagal memuat plugin:', err)
     }

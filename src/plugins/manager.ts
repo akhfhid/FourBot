@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync, unlinkSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { Client, REST, Routes, ButtonStyle, MessageFlags, type Interaction } from 'discord.js'
+import { Client, REST, Routes, ButtonStyle, MessageFlags, Events, type Interaction } from 'discord.js'
 import { config } from '../config'
 import { upsertFeature } from '../lib/db'
 import type { FourBotPlugin } from './types'
@@ -191,11 +191,20 @@ async function approveProposal(client: Client, key: string): Promise<string> {
       execute: mod.execute.bind(mod),
     })
 
-    // Daftarkan slash command ke Discord GLOBAL (propagasi bisa beberapa menit).
+    // Daftarkan slash command: PER-GUILD (instan) + GLOBAL (untuk guild baru).
+    // Body = SEMUA command biar PUT overwrite nggak menghapus yang lain.
     try {
+      const { commandDataAsync } = await import('../bot/commands')
+      const body = await commandDataAsync()
       const clientId = clientIdFromToken()
       const rest = new REST().setToken(config.discordToken)
-      await rest.put(Routes.applicationCommands(clientId), { body: [mod.data] })
+
+      await Promise.allSettled(
+        client.guilds.cache.map((g) =>
+          rest.put(Routes.applicationGuildCommands(clientId, g.id), { body }).then(() => console.log(`[plugins] command terdeploy instan ke guild ${g.id}`)),
+        ),
+      )
+      await rest.put(Routes.applicationCommands(clientId), { body }).catch((err) => console.error('[plugins] deploy global gagal:', err))
     } catch (err) {
       console.error('[plugins] deploy command ke Discord gagal (tetap hot-loaded):', err)
       return `Plugin '${key}' hot-loaded, TAPI gagal deploy ke Discord API: ${String(err).slice(0, 150)}. Command mungkin baru muncul setelah restart berikutnya.`
@@ -376,7 +385,7 @@ async function restorePendingProposals(client: Client): Promise<void> {
 
 /** Pasang listener tombol approve/reject (owner-only). */
 export function initPluginManager(client: Client): void {
-  client.once('ready', () => {
+  client.once(Events.ClientReady, () => {
     void restorePendingProposals(client).catch((err) => console.error('[plugins] restore gagal:', err))
   })
   client.on('interactionCreate', async (interaction: Interaction) => {
