@@ -30,8 +30,21 @@ export interface LlmResult {
   raw?: unknown
 }
 
-/** Satu panggilan chat completion; mengembalikan konten dan/atau tool calls. */
+/** Satu panggilan chat completion; mengembalikan konten dan/atau tool calls. Retry 1x saat timeout. */
 export async function chat(messages: ChatMessage[], tools?: ToolDef[]): Promise<LlmResult> {
+  try {
+    return await chatOnce(messages, tools)
+  } catch (err) {
+    // Timeout provider (generate kode/plugin bisa lama) — coba sekali lagi.
+    if (err instanceof Error && err.name === 'TimeoutError') {
+      console.warn('[llm] timeout, retry 1x...')
+      return await chatOnce(messages, tools)
+    }
+    throw err
+  }
+}
+
+async function chatOnce(messages: ChatMessage[], tools?: ToolDef[]): Promise<LlmResult> {
   const apiKey = process.env.KENARI_API_KEY
   if (!apiKey) throw new Error('KENARI_API_KEY belum diisi')
 
@@ -48,9 +61,10 @@ export async function chat(messages: ChatMessage[], tools?: ToolDef[]): Promise<
       // reasoning level — bisa diatur via KENARI_REASONING (none | low | medium | high)
       reasoning_effort: process.env.KENARI_REASONING ?? 'low',
       temperature: 0.7,
-      max_tokens: 1024,
+      max_tokens: 2048,
     }),
-    signal: AbortSignal.timeout(30_000),
+    // 120s: generate kode plugin butuh waktu; timeout di sini, bukan di handler
+    signal: AbortSignal.timeout(120_000),
   })
 
   if (!res.ok) {

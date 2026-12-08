@@ -184,8 +184,8 @@ async function runTool(
       })
       if (!result.ok) return `PROPOSAL DITOLAK: ${result.error}`
       return (
-        `Proposal plugin '${result.key}' terkirim ke channel admin. Owner perlu klik Approve. ` +
-        `Bilang ke user: tunggu approve, setelah itu bot restart dan command bisa dipakai.`
+        `Proposal plugin '${result.key}' terkirim ke channel admin untuk di-approve owner. ` +
+        `Sampaikan ke user: aku udah izin ke boss dulu, nanti bakal dikabarin lagi di sini setelah di-approve/ditolak.`
       )
     }
     default:
@@ -259,8 +259,21 @@ export async function aiReply(
     { role: 'user', content: userId ? `<@${userId}>: ${userText}` : userText },
   ]
 
+  const lastToolOutput: string[] = []
+
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const res = await chat(messages, tools)
+    let res
+    try {
+      res = await chat(messages, tools)
+    } catch (err) {
+      // Kalau tool-nya sudah jalan (mis. proposal terkirim) tapi model gagal nyusun jawaban,
+      // jangan lempar "AI error" — laporkan hasil tool-nya saja.
+      if (lastToolOutput.length > 0) {
+        console.error('[ai] model gagal setelah tool:', err)
+        return lastToolOutput[lastToolOutput.length - 1]
+      }
+      throw err
+    }
 
     if (res.toolCalls.length === 0) {
       return stripSelfPrefix(res.content) || '...'
@@ -284,6 +297,7 @@ export async function aiReply(
       } catch (err) {
         output = `Tool error: ${String(err).slice(0, 200)}`
       }
+      lastToolOutput.push(output)
       messages.push({ role: 'tool', tool_call_id: tc.id, content: output })
     }
   }

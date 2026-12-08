@@ -201,7 +201,10 @@ async function approveProposal(client: Client, key: string): Promise<string> {
     try {
       const origin = await client.channels.fetch(p.originChannelId)
       if (origin?.isTextBased() && 'send' in origin) {
-        await origin.send(`✅ Fitur **/${key}** udah jadi! (${p.label}) — langsung bisa dipakai. Kalau belum muncul di daftar command, tunggu beberapa menit ya, Discord lagi propagasi.`)
+        await origin.send(
+          `<@${p.proposedBy}> ✅ **/${key}** udah di-approve boss dan LANGSUNG AKTIF! (${p.label})\n` +
+            `Kalau command-nya belum muncul di daftar, tunggu beberapa menit — Discord lagi propagasi.`,
+        )
       }
     } catch (err) {
       console.error('[plugins] gagal kirim notifikasi ke channel asal:', err)
@@ -222,7 +225,7 @@ function rejectProposal(key: string, client?: Client): string {
       .fetch(p.originChannelId)
       .then((origin) => {
         if (origin?.isTextBased() && 'send' in origin) {
-          void origin.send(`❌ Proposal fitur **${p.label}** (${key}) ditolak owner. Bisa minta revisi lagi ke bot.`)
+          void origin.send(`<@${p.proposedBy}> ❌ Proposal **${p.label}** (${key}) ditolak boss. Mau minta revisi? Tinggal tag bot lagi.`)
         }
       })
       .catch(() => {})
