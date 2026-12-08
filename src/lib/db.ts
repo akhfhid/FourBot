@@ -64,6 +64,19 @@ const migrations: string[] = [
     created_by  TEXT,                          -- owner / user id
     created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   );`,
+  // v3: registry plugin per-guild
+  `
+  CREATE TABLE IF NOT EXISTS plugins (
+    key         TEXT NOT NULL,
+    guild_id    TEXT NOT NULL,          -- guild pemilik plugin
+    label       TEXT NOT NULL,
+    description TEXT,
+    created_by  TEXT NOT NULL,          -- user id yang minta
+    status      TEXT NOT NULL DEFAULT 'on',  -- on | off
+    file        TEXT NOT NULL,          -- nama file plugin, mis 'dice.123.plugin.ts'
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    PRIMARY KEY (key, guild_id)
+  );`,
 ]
 
 export function migrate(): void {
@@ -208,5 +221,57 @@ export function upsertFeature(f: {
 
 export function deleteFeature(key: string): boolean {
   const r = db.query('DELETE FROM features WHERE key = ? AND kind = ?').run(key, 'dynamic')
+  return r.changes > 0
+}
+
+// ---------- helper plugins (registry plugin per-guild) ----------
+
+export interface PluginRow {
+  key: string
+  guild_id: string
+  label: string
+  description: string | null
+  created_by: string
+  status: 'on' | 'off'
+  file: string
+  created_at: string
+}
+
+/** Daftar plugin; tanpa argumen = semua guild. */
+export function listPlugins(guildId?: string): PluginRow[] {
+  if (guildId === undefined) return db.query<PluginRow, []>('SELECT * FROM plugins ORDER BY guild_id, key').all()
+  return db.query<PluginRow, [string]>('SELECT * FROM plugins WHERE guild_id = ? ORDER BY key').all(guildId)
+}
+
+export function getPlugin(key: string, guildId: string): PluginRow | undefined {
+  return (
+    db.query<PluginRow, [string, string]>('SELECT * FROM plugins WHERE key = ? AND guild_id = ?').get(key, guildId) ??
+    undefined
+  )
+}
+
+export function upsertPlugin(p: {
+  key: string
+  guildId: string
+  label: string
+  description?: string
+  createdBy: string
+  status?: 'on' | 'off'
+  file: string
+}): void {
+  db.query(
+    `INSERT INTO plugins (key, guild_id, label, description, created_by, status, file)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(key, guild_id) DO UPDATE SET
+       label = excluded.label,
+       description = excluded.description,
+       created_by = excluded.created_by,
+       status = excluded.status,
+       file = excluded.file`,
+  ).run(p.key, p.guildId, p.label, p.description ?? null, p.createdBy, p.status ?? 'on', p.file)
+}
+
+export function deletePlugin(key: string, guildId: string): boolean {
+  const r = db.query('DELETE FROM plugins WHERE key = ? AND guild_id = ?').run(key, guildId)
   return r.changes > 0
 }

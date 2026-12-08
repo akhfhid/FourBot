@@ -16,6 +16,8 @@ export interface BotCommand {
   execute: (interaction: ChatInputCommandInteraction) => Promise<void>
   /** Autocomplete handler opsional (command dengan opsi autocomplete). */
   autocomplete?: (interaction: AutocompleteInteraction) => void
+  /** Kalau diisi: command ini cuma tersedia di guild tersebut (plugin per-guild). */
+  guildId?: string
 }
 
 /** Registry semua slash command. */
@@ -33,8 +35,9 @@ commands.set(status.data.name, {
  * Loader async; kita jalankan dan merge sekali di startup.
  */
 let pluginsLoaded = false
+let registeredPlugins: FourBotPlugin[] = []
 export async function ensurePluginsLoaded(): Promise<FourBotPlugin[]> {
-  if (pluginsLoaded) return []
+  if (pluginsLoaded) return registeredPlugins
   pluginsLoaded = true
   const loaded = await loadPlugins()
   const added: FourBotPlugin[] = []
@@ -46,13 +49,26 @@ export async function ensurePluginsLoaded(): Promise<FourBotPlugin[]> {
     commands.set(plugin.key, {
       data: plugin.data as BotCommand['data'],
       execute: plugin.execute.bind(plugin),
+      guildId: plugin.guildId,
     })
     added.push(plugin)
   }
+  registeredPlugins = added
   return added
 }
 
-/** Data JSON semua command (static + plugin) untuk deploy ke Discord. */
+/**
+ * Daftar JSON command untuk satu guild: core (ping/status) + plugin global + plugin guild itu.
+ * (instan — dipakai deploy per-guild).
+ */
+export async function commandDataForGuild(guildId: string): Promise<unknown[]> {
+  await ensurePluginsLoaded()
+  return commands
+    .filter((c) => c.guildId === undefined || c.guildId === guildId)
+    .map((c) => c.data.toJSON())
+}
+
+/** Semua command (static + plugin, lintas guild) — kompatibilitas manager hot-load. */
 export async function commandDataAsync() {
   await ensurePluginsLoaded()
   return commands.map((c) => c.data.toJSON())

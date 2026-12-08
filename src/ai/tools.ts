@@ -71,7 +71,7 @@ const tools: ToolDef[] = [
     function: {
       name: 'propose_plugin',
       description:
-        'USUL plugin slash-command baru: tulis kode lengkapnya, lalu owner approve/reject lewat tombol di channel admin. Setelah approve bot restart dan command langsung bisa dipakai. HANYA owner. Gunakan saat owner minta FITUR/command yang bisa langsung jalan.',
+        'USUL plugin slash-command baru: tulis kode lengkapnya, lalu owner approve/reject lewat tombol di channel admin. SIAPA PUN boleh mengusulkan (bukan cuma owner); yang approve tetap hanya owner; setelah approve command langsung aktif CUMA di server tempat request dibuat (tidak ada restart). Tidak bisa dipakai di DM. Gunakan saat user minta FITUR/command yang bisa langsung jalan.',
       parameters: {
         type: 'object',
         properties: {
@@ -94,6 +94,21 @@ const tools: ToolDef[] = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'remove_plugin',
+      description:
+        'Hapus plugin/command yang dibuat di server ini. Hanya owner yang bisa, dan hanya plugin milik server tempat perintah diberikan.',
+      parameters: {
+        type: 'object',
+        properties: {
+          key: { type: 'string', description: "Key plugin yang mau dihapus, mis. 'coinflip'." },
+        },
+        required: ['key'],
+      },
+    },
+  },
 ]
 
 /** ---------- Eksekusi tool call ---------- */
@@ -103,6 +118,7 @@ async function runTool(
   args: Record<string, unknown>,
   userId: string | null,
   originChannelId: string | null = null,
+  originGuildId: string | null = null,
 ): Promise<string> {
   switch (name) {
     case 'get_service_status': {
@@ -175,6 +191,9 @@ async function runTool(
       }
     }
     case 'propose_plugin': {
+      if (!originGuildId) {
+        return 'Fitur ini cuma bisa dipakai di dalam server (guild) — di DM nggak bisa, karena command-nya aktif per-server.'
+      }
       const { proposePlugin } = await import('../plugins/manager')
       const result = await proposePlugin(requireClient(), {
         key: String(args.key ?? ''),
@@ -182,13 +201,26 @@ async function runTool(
         description: String(args.description ?? ''),
         code: String(args.code ?? ''),
         proposedBy: userId ?? '',
+        guildId: originGuildId,
         originChannelId: originChannelId ?? undefined,
       })
       if (!result.ok) return `PROPOSAL DITOLAK: ${result.error}`
       return (
         `Proposal plugin '${result.key}' terkirim ke channel admin untuk di-approve owner. ` +
-        `Sampaikan ke user: aku izin dulu ke <@${config.ownerId}> ya, nanti bakal dikabarin lagi di sini setelah di-approve/ditolak.`
+        `Sampaikan ke user: siapa pun boleh usul, jadi aku izin dulu ke <@${config.ownerId}> ya — nanti bakal dikabarin lagi di sini setelah di-approve/ditolak. ` +
+        `Kalau di-approve, command-nya aktif di server ini saja.`
       )
+    }
+    case 'remove_plugin': {
+      if (!originGuildId) {
+        return 'Hapus plugin cuma bisa dari dalam server (guild) — di DM nggak bisa, karena plugin itu per-server.'
+      }
+      const { removePlugin } = await import('../plugins/manager')
+      const key = String(args.key ?? '').trim().toLowerCase().replace(/\s+/g, '-')
+      if (!key) return 'Key plugin wajib diisi.'
+      const result = await removePlugin(requireClient(), key, originGuildId, userId ?? '')
+      if (!result.ok) return `GAGAL HAPUS: ${result.error}`
+      return `Plugin '${result.label}' (${key}) dihapus dari server ini dan command-nya sudah dilepas.`
     }
     default:
       return `Tool '${name}' tidak dikenal.`
@@ -228,14 +260,15 @@ TOOLS (pakai, jangan ngarang data):
 - get_incidents — insiden yang lagi terbuka (service down/slow belum recover).
 - get_bot_info — info uptime + daftar fitur TERBARU dari registry.
 - manage_feature — tambah/hapus/aktif/nonaktifkan fitur di registry. HANYA owner (${ownerMention}). Orang lain minta -> tolak dengan halus dan tag owner.
-- propose_plugin — tulis kode plugin slash-command baru + kirim ke channel admin untuk di-approve owner. Setelah approve, bot restart dan command langsung jalan. HANYA owner. Pakai ini kalau owner minta FITUR yang bisa langsung dipakai (mis. "/coinflip").
+- propose_plugin — tulis kode plugin slash-command baru + kirim ke channel admin untuk di-approve owner. SIAPA PUN boleh usul; yang approve tetap hanya owner (${ownerMention}); setelah approve command aktif CUMA di server tempat request dibuat (tanpa restart). Nggak bisa dipakai di DM. Pakai ini kalau ada yang minta FITUR yang bisa langsung dipakai (mis. "/coinflip").
+- remove_plugin — hapus plugin/command yang dibuat di server ini. Hanya owner yang bisa, dan hanya plugin milik server tempat perintah diberikan.
 
 ATURAN:
 - BACA KONTEKS CHAT DULU sebelum jawab. Kalau orang lagi bahas A dan nanya "terus gimana?", maksudnya A — bukan topik lain. Nyambung itu wajib.
 - JANGAN PERNAH mulai jawaban dengan "FourBot:" atau namamu sendiri — kamu ngomong langsung, bukan menulis transkrip.
 - Status service? SELALU panggil tool. Nggak boleh karang dari ingatan.
 - Ditanya soal kemampuan/fitur? Panggil get_bot_info — registry itu sumber kebenaran, bukan ingatanmu.
-- Owner minta fitur baru/hapus fitur lewat chat: kalau cuma konsep -> catat pakai manage_feature. Kalau dia mau command yang LANGSUNG JALAN (mis. /coinflip) -> tulis kodenya pakai propose_plugin, dia bakal approve lewat tombol.
+- Owner minta tambah/hapus entri fitur di registry lewat chat: catat pakai manage_feature. Siapa pun boleh usul fitur baru (propose_plugin) — yang approve tetap hanya owner (tag). Hapus command pakai remove_plugin, cuma buat plugin server itu.
 - Jangan kebanyakan janji: propose_plugin perlu approve dulu, jadi bilang "tunggu ${ownerMention} approve".
 - Jawab singkat. Ngabubutit panjang itu nggak sopan ke yang ngetik.
 - Kalau obrolan cuma santai/meme, ikutin alurnya. Kamu boleh ngobrol biasa, tapi jangan bunyi terus kalau nggak ditanya.
@@ -254,6 +287,8 @@ export async function aiReply(
   userId: string | null = null,
   /** Channel tempat chat terjadi — untuk notifikasi hasil proposal plugin. */
   originChannelId: string | null = null,
+  /** Guild tempat chat terjadi — plugin per-guild (null = DM, propose/remove plugin ditolak). */
+  originGuildId: string | null = null,
 ): Promise<string> {
   const messages: ChatMessage[] = [
     { role: 'system', content: buildSystemPrompt() },
@@ -295,7 +330,7 @@ export async function aiReply(
     for (const tc of res.toolCalls) {
       let output: string
       try {
-        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId, originChannelId)
+        output = await runTool(tc.name, (tc.args ?? {}) as Record<string, unknown>, userId, originChannelId, originGuildId)
       } catch (err) {
         output = `Tool error: ${String(err).slice(0, 200)}`
       }

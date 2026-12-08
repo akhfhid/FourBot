@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync, unlinkSync, existsSync, readFileSync, readdir
 import { join } from 'node:path'
 import { Client, REST, Routes, ButtonStyle, MessageFlags, Events, type Interaction } from 'discord.js'
 import { config } from '../config'
-import { upsertFeature } from '../lib/db'
+import { upsertPlugin, deletePlugin, getPlugin } from '../lib/db'
 import type { FourBotPlugin } from './types'
 
 const SELF_DIR = import.meta.dir
@@ -29,6 +29,8 @@ const FORBIDDEN = [
 
 interface Proposal {
   key: string
+  /** Guild tempat request fitur dibuat — command aktif CUMA di sini. */
+  guildId: string
   label: string
   code: string
   description: string
@@ -39,11 +41,22 @@ interface Proposal {
   messageId?: string
 }
 
+/** Key map proposal: key+guildId (plugin per-guild, key sama bisa ada di guild lain). */
+function proposalId(key: string, guildId: string): string {
+  return `${key}:${guildId}`
+}
+
 const proposals = new Map<string, Proposal>()
 
 function safeKey(key: string): string | null {
   const k = key.trim().toLowerCase().replace(/\s+/g, '-')
   return /^[a-z0-9][a-z0-9-]{1,31}$/.test(k) ? k : null
+}
+
+/** Guild ID Discord: angka saja. */
+function safeGuildId(guildId: string | undefined | null): string | null {
+  const g = (guildId ?? '').trim()
+  return /^\d{5,25}$/.test(g) ? g : null
 }
 
 /** Client ID dari token (segmen pertama token = base64 application id). */
@@ -60,19 +73,25 @@ export interface ProposeInput {
   label: string
   description: string
   code: string
+  /** Siapa pun boleh mengusulkan sekarang — bukan cuma owner. */
   proposedBy: string
+  /** Guild tempat request dibuat — WAJIB (tolak kalau DM). */
+  guildId: string
   /** Channel tempat user meminta fitur — dipakai untuk notifikasi hasil. */
   originChannelId?: string
 }
 
 /** Hasil validasi proposal sebelum dikirim ke admin channel. */
-export function validateProposal(input: ProposeInput): { ok: true; key: string } | { ok: false; error: string } {
-  if (!config.ownerId || input.proposedBy !== config.ownerId) {
-    return { ok: false, error: 'DITOLAK: hanya owner bot yang bisa mengusulkan kode plugin.' }
+export function validateProposal(input: ProposeInput): { ok: true; key: string; guildId: string } | { ok: false; error: string } {
+  const guildId = safeGuildId(input.guildId)
+  if (!guildId) {
+    return { ok: false, error: 'DITOLAK: plugin hanya bisa diusulkan dari dalam server (bukan DM), dan guild-nya harus valid.' }
   }
   const key = safeKey(input.key)
   if (!key) return { ok: false, error: "Key tidak valid. Format: kebab-case 2-32 char, mis. 'coinflip'." }
-  if (proposals.has(key)) return { ok: false, error: `Proposal '${key}' sudah ada dan masih menunggu keputusan.` }
+  if (proposals.has(proposalId(key, guildId))) {
+    return { ok: false, error: `Proposal '${key}' di server ini sudah ada dan masih menunggu keputusan.` }
+  }
   if (input.code.length > MAX_CODE_LENGTH) {
     return { ok: false, error: `Kode terlalu panjang (${input.code.length} > ${MAX_CODE_LENGTH} char).` }
   }
@@ -85,20 +104,21 @@ export function validateProposal(input: ProposeInput): { ok: true; key: string }
     return { ok: false, error: "Kode harus export 'key', 'data', dan 'execute' (lihat template di deskripsi tool)." }
   }
   if (!existsSync(PENDING_DIR)) mkdirSync(PENDING_DIR, { recursive: true })
-  return { ok: true, key }
+  return { ok: true, key, guildId }
 }
 
 /** Tulis file pending + metadata json (biar selamat dari restart), kirim embed approve/reject ke channel admin. */
 export async function proposePlugin(client: Client, input: ProposeInput): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
   const v = validateProposal(input)
   if (!v.ok) return v
+  const { key, guildId } = v
 
-  const pendingFile = join(PENDING_DIR, `${v.key}.plugin.ts`)
-  const metaFile = join(PENDING_DIR, `${v.key}.json`)
+  const pendingFile = join(PENDING_DIR, `${key}.${guildId}.plugin.ts`)
+  const metaFile = join(PENDING_DIR, `${key}.${guildId}.json`)
   writeFileSync(pendingFile, input.code, 'utf8')
   writeFileSync(
     metaFile,
-    JSON.stringify({ key: v.key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null }),
+    JSON.stringify({ key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null, guildId }),
     'utf8',
   )
 
@@ -113,10 +133,10 @@ export async function proposePlugin(client: Client, input: ProposeInput): Promis
     content: `<@${config.ownerId}> **PROPOSAL PLUGIN BARU** — perlu approve kamu`,
     embeds: [
       {
-        title: `🧩 Plugin: ${input.label} (${v.key})`,
+        title: `🧩 Plugin: ${input.label} (${key})`,
         description: input.description || '-',
         fields: [{ name: 'Kode (preview)', value: `\`\`\`ts\n${preview}\n\`\`\`` }],
-        footer: { text: `usul dari: ${input.proposedBy} · file: pending/${v.key}.plugin.ts` },
+        footer: { text: `usul dari: ${input.proposedBy} · guild: ${guildId} · file: pending/${key}.${guildId}.plugin.ts` },
         color: 0xfeb737,
       },
     ],
@@ -124,29 +144,43 @@ export async function proposePlugin(client: Client, input: ProposeInput): Promis
       {
         type: 1,
         components: [
-          { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${v.key}`, emoji: undefined },
-          { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${v.key}`, emoji: undefined },
+          { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${key}:${guildId}`, emoji: undefined },
+          { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${key}:${guildId}`, emoji: undefined },
         ],
       },
     ],
   })
 
-  proposals.set(v.key, { key: v.key, label: input.label, code: input.code, description: input.description, proposedBy: input.proposedBy, pendingFile, originChannelId: input.originChannelId, messageId: msg.id })
+  proposals.set(proposalId(key, guildId), {
+    key,
+    guildId,
+    label: input.label,
+    code: input.code,
+    description: input.description,
+    proposedBy: input.proposedBy,
+    pendingFile,
+    originChannelId: input.originChannelId,
+    messageId: msg.id,
+  })
   // simpan messageId ke metadata juga, biar restore bisa cek pesan lama
-  writeFileSync(metaFile, JSON.stringify({ key: v.key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null, messageId: msg.id }), 'utf8')
-  console.log(`[plugins] proposal '${v.key}' menunggu approve (metadata tersimpan di ${metaFile})`)
-  return { ok: true, key: v.key }
+  writeFileSync(
+    metaFile,
+    JSON.stringify({ key, label: input.label, description: input.description, proposedBy: input.proposedBy, originChannelId: input.originChannelId ?? null, guildId, messageId: msg.id }),
+    'utf8',
+  )
+  console.log(`[plugins] proposal '${key}' (guild ${guildId}) menunggu approve (metadata tersimpan di ${metaFile})`)
+  return { ok: true, key }
 }
 
 /** Kembalikan isi file pending (untuk embed ulang / cek). */
-export function getPendingCode(key: string): string | null {
-  const f = join(PENDING_DIR, `${safeKey(key) ?? ''}.plugin.ts`)
+export function getPendingCode(key: string, guildId: string): string | null {
+  const f = join(PENDING_DIR, `${safeKey(key) ?? ''}.${safeGuildId(guildId) ?? ''}.plugin.ts`)
   return existsSync(f) ? readFileSync(f, 'utf8') : null
 }
 
 /** Muat metadata proposal dari disk (kalau proses baru selesai restart). */
-function loadMeta(key: string): Partial<Proposal> {
-  const metaFile = join(PENDING_DIR, `${key}.json`)
+function loadMeta(key: string, guildId: string): Partial<Proposal> {
+  const metaFile = join(PENDING_DIR, `${key}.${guildId}.json`)
   try {
     return JSON.parse(readFileSync(metaFile, 'utf8')) as Partial<Proposal>
   } catch {
@@ -154,20 +188,30 @@ function loadMeta(key: string): Partial<Proposal> {
   }
 }
 
-function deleteMeta(key: string): void {
+function deleteMeta(key: string, guildId: string): void {
   try {
-    unlinkSync(join(PENDING_DIR, `${key}.json`))
+    unlinkSync(join(PENDING_DIR, `${key}.${guildId}.json`))
   } catch {}
 }
 
+/** Deploy ulang command satu guild (body = semua command guild itu, biar PUT overwrite nggak menghapus yang lain). */
+async function deployGuildCommands(guildId: string): Promise<void> {
+  const { commandDataForGuild } = await import('../bot/commands')
+  const body = await commandDataForGuild(guildId)
+  const rest = new REST().setToken(config.discordToken)
+  await rest.put(Routes.applicationGuildCommands(clientIdFromToken(), guildId), { body })
+}
+
 /** Approve: pindahkan pending -> aktif, hot-load langsung ke registry (tanpa restart). */
-async function approveProposal(client: Client, key: string): Promise<string> {
+async function approveProposal(client: Client, key: string, guildId: string): Promise<string> {
   // Metadata bisa hilang dari memori (setelah restart) — ambil dari disk.
-  const p = proposals.get(key) ?? { key, pendingFile: join(PENDING_DIR, `${key}.plugin.ts`), ...loadMeta(key) } as Proposal
-  const pendingFile = p.pendingFile ?? join(PENDING_DIR, `${key}.plugin.ts`)
+  const p =
+    proposals.get(proposalId(key, guildId)) ??
+    ({ key, guildId, pendingFile: join(PENDING_DIR, `${key}.${guildId}.plugin.ts`), ...loadMeta(key, guildId) } as Proposal)
+  const pendingFile = p.pendingFile ?? join(PENDING_DIR, `${key}.${guildId}.plugin.ts`)
   if (!existsSync(pendingFile)) return `Tidak ada file pending untuk '${key}'.`
 
-  const activeFile = join(SELF_DIR, `${key}.plugin.ts`)
+  const activeFile = join(SELF_DIR, `${key}.${guildId}.plugin.ts`)
   try {
     // Validasi dulu: import file pending, cek bentuk modulnya.
     const mod = (await import(`${pendingFile}?t=${Date.now()}`)) as Partial<FourBotPlugin>
@@ -178,8 +222,17 @@ async function approveProposal(client: Client, key: string): Promise<string> {
 
     writeFileSync(activeFile, readFileSync(pendingFile, 'utf8'), 'utf8')
     unlinkSync(pendingFile)
-    deleteMeta(key)
-    proposals.delete(key)
+
+    // Catat plugin per-guild di DB sebelum hot-load (biar removePlugin bisa nemuin dia).
+    upsertPlugin({
+      key,
+      guildId,
+      label: p.label ?? `Plugin ${key}`,
+      description: p.description ?? `Plugin slash command /${key} (dibuat lewat chat AI + approve owner).`,
+      createdBy: p.proposedBy ?? config.ownerId,
+      status: 'on',
+      file: `${key}.${guildId}.plugin.ts`,
+    })
 
     // ---- HOT LOAD: daftarkan langsung ke registry command runtime ----
     const { commands } = await import('../bot/commands')
@@ -189,56 +242,39 @@ async function approveProposal(client: Client, key: string): Promise<string> {
     commands.set(mod.key, {
       data: mod.data as never,
       execute: mod.execute.bind(mod),
+      guildId,
     })
 
-    // Daftarkan slash command: PER-GUILD (instan) + GLOBAL (untuk guild baru).
-    // Body = SEMUA command biar PUT overwrite nggak menghapus yang lain.
+    // Deploy command PER-GUILD saja (instan) — tidak ada deploy global lagi.
     try {
-      const { commandDataAsync } = await import('../bot/commands')
-      const body = await commandDataAsync()
-      const clientId = clientIdFromToken()
-      const rest = new REST().setToken(config.discordToken)
-
-      await Promise.allSettled(
-        client.guilds.cache.map((g) =>
-          rest.put(Routes.applicationGuildCommands(clientId, g.id), { body }).then(() => console.log(`[plugins] command terdeploy instan ke guild ${g.id}`)),
-        ),
-      )
-      await rest.put(Routes.applicationCommands(clientId), { body }).catch((err) => console.error('[plugins] deploy global gagal:', err))
+      await deployGuildCommands(guildId)
     } catch (err) {
       console.error('[plugins] deploy command ke Discord gagal (tetap hot-loaded):', err)
       return `Plugin '${key}' hot-loaded, TAPI gagal deploy ke Discord API: ${String(err).slice(0, 150)}. Command mungkin baru muncul setelah restart berikutnya.`
     }
 
-    // Catat di registry fitur supaya AI tahu.
-    upsertFeature({
-      key: `plugin-${key}`,
-      label: p?.label ?? `Plugin ${key}`,
-      description: p?.description ?? `Plugin slash command /${key} (dibuat lewat chat AI + approve owner).`,
-      status: 'on',
-      kind: 'dynamic',
-      createdBy: p?.proposedBy ?? config.ownerId,
-    })
+    deleteMeta(key, guildId)
+    proposals.delete(proposalId(key, guildId))
   } catch (err) {
     // Hot load gagal (mis. sintaks error yang lolos scan) — rollback bersih.
     if (existsSync(activeFile)) unlinkSync(activeFile)
     if (existsSync(pendingFile)) unlinkSync(pendingFile)
-    deleteMeta(key)
-    proposals.delete(key)
+    deleteMeta(key, guildId)
+    proposals.delete(proposalId(key, guildId))
     const { commands } = await import('../bot/commands')
     if (commands.has(key)) commands.delete(key)
     return `Gagal hot-load '${key}': ${String(err).slice(0, 200)}. File di-rollback, tidak ada perubahan.`
   }
 
-  console.log(`[plugins] '${key}' di-approve & hot-loaded oleh owner (tanpa restart)`)
+  console.log(`[plugins] '${key}' di-approve & hot-loaded oleh owner (guild ${guildId}, tanpa restart)`)
 
-  // Kabarin channel tempat request dibuat (kalau beda dengan channel admin).
-  if (p?.originChannelId && p.originChannelId !== config.adminChannelId) {
+  // Kabarin channel tempat request dibuat — tag pengusul + owner sebagai approver.
+  if (p.originChannelId) {
     try {
       const origin = await client.channels.fetch(p.originChannelId)
       if (origin?.isTextBased() && 'send' in origin) {
         await origin.send(
-          `<@${p.proposedBy}> ✅ **/${key}** udah di-approve <@${config.ownerId}> dan LANGSUNG AKTIF! (${p.label})\n` +
+          `<@${p.proposedBy}> ✅ **/${key}** udah di-approve <@${config.ownerId}> dan LANGSUNG AKTIF di server ini! (${p.label})\n` +
             `Kalau command-nya belum muncul di daftar, tunggu beberapa menit — Discord lagi propagasi.`,
         )
       }
@@ -247,17 +283,19 @@ async function approveProposal(client: Client, key: string): Promise<string> {
     }
   }
 
-  return `Plugin '${key}' LANGSUNG AKTIF (tanpa restart). /${key} muncul di Discord dalam beberapa menit (propagasi Discord).`
+  return `Plugin '${key}' LANGSUNG AKTIF di guild ${guildId} (tanpa restart). /${key} muncul di Discord dalam beberapa menit (propagasi Discord).`
 }
 
 /** Tolak proposal + kabarin channel asal. */
-function rejectProposal(key: string, client?: Client): string {
-  const p = proposals.get(key) ?? { key, pendingFile: join(PENDING_DIR, `${key}.plugin.ts`), ...loadMeta(key) } as Proposal
+function rejectProposal(key: string, guildId: string, client?: Client): string {
+  const p =
+    proposals.get(proposalId(key, guildId)) ??
+    ({ key, guildId, pendingFile: join(PENDING_DIR, `${key}.${guildId}.plugin.ts`), ...loadMeta(key, guildId) } as Proposal)
   if (existsSync(p.pendingFile)) unlinkSync(p.pendingFile)
-  deleteMeta(key)
-  proposals.delete(key)
+  deleteMeta(key, guildId)
+  proposals.delete(proposalId(key, guildId))
 
-  if (p?.originChannelId && client) {
+  if (p.originChannelId && client) {
     client.channels
       .fetch(p.originChannelId)
       .then((origin) => {
@@ -271,78 +309,96 @@ function rejectProposal(key: string, client?: Client): string {
   return `Proposal '${key}' ditolak, file pending dihapus.`
 }
 
-/** Restart: strategi per-platform. Windows: spawn detached via Start-Process. Linux (systemd): exit(1) agar systemd menghidupkan ulang. */
-async function restartProcess(client: Client): Promise<void> {
-  console.log('[plugins] memuat ulang proses bot...')
-  // Di bawah systemd (INVOCATION_ID di-set), jangan spawn anak — cukup exit non-zero,
-  // systemd (Restart=on-failure) yang hidupkan ulang. Anak proses justru dibunuh systemd.
-  const systemdManaged = !!process.env.INVOCATION_ID
+/**
+ * Hapus plugin per-guild: hanya owner, dan hanya plugin yang dibuat di guild
+ * tempat perintah diberikan. Hot-remove dari registry + deploy ulang command guild.
+ */
+export async function removePlugin(
+  client: Client,
+  key: string,
+  guildId: string,
+  requestedBy: string,
+): Promise<{ ok: true; label: string } | { ok: false; error: string }> {
+  // GUARD: eksekusi cuma owner.
+  if (!config.ownerId || requestedBy !== config.ownerId) {
+    return { ok: false, error: `hanya owner bot (<@${config.ownerId}>) yang bisa menghapus plugin.` }
+  }
+  const g = safeGuildId(guildId)
+  if (!g) return { ok: false, error: 'Plugin cuma bisa dihapus dari dalam server (bukan DM).' }
 
-  let relaunch = false
-  if (!systemdManaged) {
+  const row = getPlugin(key, g)
+  if (!row) {
+    return { ok: false, error: 'plugin itu bukan dibuat di server ini (atau tidak ada) — nggak boleh dihapus dari sini.' }
+  }
+
+  // Lepas dari registry command runtime.
+  const { commands } = await import('../bot/commands')
+  commands.delete(key)
+
+  // Hapus file aktif.
+  const activeFile = join(SELF_DIR, `${key}.${g}.plugin.ts`)
+  if (existsSync(activeFile)) {
     try {
-      if (process.platform === 'win32') {
-        // Windows: Start-Process bikin proses benar-benar terpisah (tidak ikut mati saat parent exit).
-        const cwd = process.cwd().replace(/'/g, "''")
-        Bun.spawn(
-          ['powershell', '-NoProfile', '-Command', `Start-Process bun -ArgumentList 'run','src/index.ts' -WorkingDirectory '${cwd}' -WindowStyle Hidden`],
-          { stdout: 'ignore', stderr: 'ignore' },
-        )
-      } else {
-        const child = Bun.spawn(['bun', 'run', 'src/index.ts'], {
-          cwd: process.cwd(),
-          stdout: 'ignore',
-          stderr: 'ignore',
-        })
-        child.unref?.()
-      }
-      relaunch = true
+      unlinkSync(activeFile)
     } catch (err) {
-      console.error('[plugins] spawn gagal (biarkan supervisor yang restart):', err)
+      console.error(`[plugins] gagal hapus file ${activeFile}:`, err)
     }
   }
 
-  // Kirim pesan terakhir kalau sempat, maksimal 2 detik.
+  // Hapus dari DB.
+  deletePlugin(key, g)
+
+  // Deploy ulang command guild (PUT overwrite tanpa command yang dihapus).
   try {
-    const channel = client.channels.cache.get(config.adminChannelId)
-    if (channel?.isTextBased() && 'send' in channel) {
-      await Promise.race([
-        (channel.send as (o: unknown) => Promise<unknown>)({
-          content: `♻️ Restart untuk memuat plugin baru — ${systemdManaged ? 'systemd menghidupkan ulang' : relaunch ? 'proses baru sudah diluncurkan' : 'menunggu supervisor'}`,
-        }),
-        new Promise((r) => setTimeout(r, 2000)),
-      ])
+    await deployGuildCommands(g)
+  } catch (err) {
+    console.error('[plugins] deploy ulang setelah hapus plugin gagal:', err)
+    return {
+      ok: true,
+      label: row.label,
     }
-  } catch {}
-  process.exit(systemdManaged || relaunch ? 0 : 1)
+  }
+
+  console.log(`[plugins] '${key}' dihapus dari guild ${g} oleh owner`)
+  return { ok: true, label: row.label }
 }
 
 /**
  * Restore proposal yang pending saat bot mati/restart:
- * muat metadata dari disk + kirim ulang embed approve kalau pesan aslinya nggak ada.
+ * muat semua metadata {key}.{guildId}.json dari disk + kirim ulang embed approve kalau pesan aslinya nggak ada.
  */
 async function restorePendingProposals(client: Client): Promise<void> {
   if (!existsSync(PENDING_DIR)) return
   const jsons = readdirSync(PENDING_DIR).filter((f) => f.endsWith('.json'))
   for (const jf of jsons) {
-    const key = jf.replace('.json', '')
-    const meta = loadMeta(key)
-    const pendingFile = join(PENDING_DIR, `${key}.plugin.ts`)
+    // Konvensi nama: {key}.{guildId}.json
+    const base = jf.replace(/\.json$/, '')
+    const dot = base.lastIndexOf('.')
+    const key = base.slice(0, dot)
+    const guildId = base.slice(dot + 1)
+    if (!safeKey(key) || !safeGuildId(guildId)) {
+      console.warn(`[plugins] nama file metadata tidak sesuai konvensi, dilewati: ${jf}`)
+      continue
+    }
+    const meta = loadMeta(key, guildId)
+    const pendingFile = join(PENDING_DIR, `${key}.${guildId}.plugin.ts`)
     if (!existsSync(pendingFile)) {
-      deleteMeta(key)
+      deleteMeta(key, guildId)
       continue
     }
     const code = readFileSync(pendingFile, 'utf8')
-    proposals.set(key, {
+    proposals.set(proposalId(key, guildId), {
       key,
+      guildId,
       label: meta.label ?? `Plugin ${key}`,
       code,
       description: meta.description ?? '',
       proposedBy: meta.proposedBy ?? config.ownerId,
       pendingFile,
       originChannelId: meta.originChannelId,
+      messageId: meta.messageId,
     })
-    console.log(`[plugins] proposal '${key}' di-restore dari disk`)
+    console.log(`[plugins] proposal '${key}' (guild ${guildId}) di-restore dari disk`)
 
     // Coba kirim ulang embed approve (kalau pesan lama nggak ketemu).
     try {
@@ -360,7 +416,7 @@ async function restorePendingProposals(client: Client): Promise<void> {
               title: `🧩 Plugin: ${meta.label ?? key} (${key})`,
               description: meta.description || '-',
               fields: [{ name: 'Kode (preview)', value: `\`\`\`ts\n${preview}\n\`\`\`` }],
-              footer: { text: `usul dari: ${meta.proposedBy ?? config.ownerId} · file: pending/${key}.plugin.ts` },
+              footer: { text: `usul dari: ${meta.proposedBy ?? config.ownerId} · guild: ${guildId} · file: pending/${key}.${guildId}.plugin.ts` },
               color: 0xfeb737,
             },
           ],
@@ -368,13 +424,13 @@ async function restorePendingProposals(client: Client): Promise<void> {
             {
               type: 1,
               components: [
-                { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${key}`, emoji: undefined },
-                { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${key}`, emoji: undefined },
+                { type: 2, style: ButtonStyle.Success, label: '✅ Approve & Aktifkan', customId: `plugin:approve:${key}:${guildId}`, emoji: undefined },
+                { type: 2, style: ButtonStyle.Danger, label: '❌ Tolak', customId: `plugin:reject:${key}:${guildId}`, emoji: undefined },
               ],
             },
           ],
         })
-        const p = proposals.get(key)
+        const p = proposals.get(proposalId(key, guildId))
         if (p) p.messageId = msg.id
       }
     } catch (err) {
@@ -397,14 +453,16 @@ export function initPluginManager(client: Client): void {
         return
       }
 
-      const [, action, keyRaw] = interaction.customId.split(':')
+      // Format customId: plugin:{approve|reject}:{key}:{guildId}
+      const [, action, keyRaw, guildIdRaw] = interaction.customId.split(':')
       const key = safeKey(keyRaw ?? '')
-      if (!key) return void interaction.reply({ content: 'key tidak valid.', flags: MessageFlags.Ephemeral }).catch(() => {})
+      const guildId = safeGuildId(guildIdRaw)
+      if (!key || !guildId) return void interaction.reply({ content: 'key/guild tidak valid.', flags: MessageFlags.Ephemeral }).catch(() => {})
 
       await interaction.deferUpdate()
-      const result = action === 'approve' ? await approveProposal(client, key) : rejectProposal(key, client)
+      const result = action === 'approve' ? await approveProposal(client, key, guildId) : rejectProposal(key, guildId, client)
       await interaction.message.edit({ content: `> ${result}`, components: [] }).catch(() => {})
-      console.log(`[plugins] ${action} '${key}' oleh owner: ${result}`)
+      console.log(`[plugins] ${action} '${key}' (guild ${guildId}) oleh owner: ${result}`)
     } catch (err) {
       console.error('[plugins] button error:', err)
     }

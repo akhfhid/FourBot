@@ -37,16 +37,20 @@ export async function startBot(): Promise<Client> {
     console.log(`[bot] logged in as ${c.user.tag}`)
     try {
       await ensurePluginsLoaded()
-      // Sinkronkan command per-guild biar plugin yang di-approve langsung muncul instan.
+      // Sinkronkan command PER-GUILD (plugin per-guild: body beda tiap guild) + wipe global sekali.
       try {
-        const { commandDataAsync } = await import('./commands')
-        const body = await commandDataAsync()
+        const { commandDataForGuild } = await import('./commands')
         const clientId = c.application.id
         const rest = new REST().setToken(config.discordToken)
+        // Pembersihan: command global tidak dipakai lagi (semua per-guild, instan).
+        await rest.put(Routes.applicationCommands(clientId), { body: [] })
         await Promise.allSettled(
-          c.guilds.cache.map((g) => rest.put(Routes.applicationGuildCommands(clientId, g.id), { body })),
+          c.guilds.cache.map(async (g) =>
+            rest
+              .put(Routes.applicationGuildCommands(clientId, g.id), { body: await commandDataForGuild(g.id) })
+              .then(() => console.log(`[plugins] command tersinkron instan ke guild ${g.id}`)),
+          ),
         )
-        console.log(`[plugins] command tersinkron instan ke ${c.guilds.cache.size} guild`)
       } catch (err) {
         console.error('[plugins] sinkronisasi guild command gagal:', err)
       }

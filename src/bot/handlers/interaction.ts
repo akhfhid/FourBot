@@ -24,6 +24,15 @@ export function registerInteractionHandlers(client: Client): void {
         return
       }
 
+      // Plugin per-guild: command hanya berlaku di guild pembuatnya.
+      if (command.guildId && interaction.guildId !== command.guildId) {
+        await interaction.reply({
+          content: '🔒 Command ini cuma tersedia di server pembuatnya.',
+          flags: MessageFlags.Ephemeral,
+        })
+        return
+      }
+
       await command.execute(interaction)
     } catch (err) {
       const name = interaction.isChatInputCommand() ? interaction.commandName : 'interaction'

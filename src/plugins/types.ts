@@ -8,6 +8,8 @@ import type { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.j
 export interface FourBotPlugin {
   /** Key unik kebab-case, harus sama dengan nama file (mis. 'coinflip' -> coinflip.plugin.ts). */
   key: string
+  /** Kalau diisi: plugin ini cuma aktif untuk guild tersebut. Kalau undefined: semua guild (legacy/global). */
+  guildId?: string
   data: SlashCommandBuilder | ReturnType<SlashCommandBuilder['toJSON']> | { toJSON(): unknown }
   execute(interaction: ChatInputCommandInteraction): Promise<void>
 }
