@@ -23,18 +23,31 @@ async function resolveApplicationId(rest: REST): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  if (!config.discordToken || !config.guildId) {
-    console.error('[deploy] DISCORD_TOKEN / DISCORD_GUILD_ID belum diisi')
+  if (!config.discordToken) {
+    console.error('[deploy] DISCORD_TOKEN belum diisi')
     process.exit(1)
   }
 
   const rest = new REST().setToken(config.discordToken)
   const body = commandData()
+  // Argumen "global" -> daftarkan command global (berlaku semua server,
+  // propagasi bisa sampai ±1 jam). Tanpa argumen -> guild-scoped (instan).
+  const global = process.argv.includes('global')
 
   try {
     const clientId = await resolveApplicationId(rest)
-    const result = (await rest.put(Routes.applicationGuildCommands(clientId, config.guildId), { body })) as unknown[]
-    console.log(`[deploy] ${result.length} slash command terdaftar di guild ${config.guildId}`)
+
+    if (global) {
+      const result = (await rest.put(Routes.applicationCommands(clientId), { body })) as unknown[]
+      console.log(`[deploy] ${result.length} slash command GLOBAL terdaftar (propagasi bisa beberapa menit s/d 1 jam)`)
+    } else {
+      if (!config.guildId) {
+        console.error('[deploy] DISCORD_GUILD_ID belum diisi (atau jalankan: bun run src/bot/deploy-commands.ts global)')
+        process.exit(1)
+      }
+      const result = (await rest.put(Routes.applicationGuildCommands(clientId, config.guildId), { body })) as unknown[]
+      console.log(`[deploy] ${result.length} slash command terdaftar di guild ${config.guildId}`)
+    }
   } catch (err) {
     console.error('[deploy] gagal deploy commands:', err)
     process.exit(1)

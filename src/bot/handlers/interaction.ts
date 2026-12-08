@@ -1,4 +1,5 @@
 import type { Client, Interaction } from 'discord.js'
+import { MessageFlags } from 'discord.js'
 import { commands } from '../commands'
 
 /**
@@ -19,7 +20,7 @@ export function registerInteractionHandlers(client: Client): void {
 
       const command = commands.get(interaction.commandName)
       if (!command) {
-        await interaction.reply({ content: '❓ Unknown command.', ephemeral: true })
+        await interaction.reply({ content: '❓ Unknown command.', flags: MessageFlags.Ephemeral })
         return
       }
 
@@ -40,7 +41,7 @@ async function replyError(interaction: Interaction): Promise<void> {
     if (interaction.deferred || interaction.replied) {
       await interaction.editReply({ content })
     } else if (interaction.isChatInputCommand()) {
-      await interaction.reply({ content, ephemeral: true })
+      await interaction.reply({ content, flags: MessageFlags.Ephemeral })
     }
   } catch (replyErr) {
     console.error('[cmd] gagal mengirim pesan error:', replyErr)
