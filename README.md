@@ -1,156 +1,111 @@
 # FourBot
 
-## 1. Apa ini
+> Bot Discord yang jadi pusat operasi ekosistem Four Project — monitoring service, kurir notifikasi, asisten AI, dan **bisa bikin plugin-nya sendiri**.
 
-FourBot adalah bot Discord sekaligus HTTP API untuk monitoring semua Four Project (FourFlix, FourNime, FourComic, FourHua) yang berjalan sebagai systemd user service di server SEMATA. Poller health check rutin memantau setiap service, mengirim alert ke channel saat service mati, dan mengedit pesan yang sama saat service pulih (anti-spam), sementara endpoint `/notify/:project` dipakai project lain untuk mengirim notifikasi.
+[![Runtime](https://img.shields.io/badge/runtime-Bun-black)](https://bun.sh) [![Discord](https://img.shields.io/badge/lib-discord.js-5865F2)](https://discord.js.org) [![API](https://img.shields.io/badge/http-Elysia-ff8f5a)](https://elysiajs.com) [![DB](https://img.shields.io/badge/db-Bun.sqlite-9cf)](https://bun.sh/docs/api/sqlite)
 
-## 2. Fitur
+---
 
-- **Health poller** — ping setiap service Four Project tiap 60 detik; alert insiden ke channel admin (`#four-admin`) saat service **down** / **slow**, dan kirim notifikasi **recovered** lengkap dengan durasi insiden. Status pulih **edit pesan alert yang sama** (tidak spam channel).
-- **Slash command `/status`** — ringkasan status live semua service (atau filter per project) berdasarkan hasil poller terakhir.
-- **Slash command `/ping`** — cek latency bot & API.
-- **`POST /notify/:project`** — endpoint HTTP (butuh header `X-Notify-Key`) untuk notifikasi antar project (misal FourAPI error, OOM, dsb), embed dengan warna per project.
-- **Ops API** — `GET /health` (cek API hidup) dan `GET /status` (status semua service dalam JSON).
-- **AI Chat** — tag/reply bot di chat → dijawab oleh **GLM 5.3 Flash** (kenari.id, reasoning `low`) dengan tools: cek status live, cek insiden, info bot, dan kelola fitur registry.
-- **Self-implementation (plugin)** — siapa pun boleh usul command baru (plugin): kode ditulis AI → owner approve via tombol → hot-load **tanpa restart** → command aktif **per-guild** (cuma di server tempat request dibuat). Plugin terisolasi: dilarang `fs`/`net`/`eval`/`env` (scan otomatis), rollback otomatis kalau import gagal. Proposal persist ke disk (`src/plugins/pending/`) dan auto-restore setelah restart.
-- **Hapus plugin** — tool AI `remove_plugin`, hanya bisa dipakai owner dan cuma untuk plugin milik guild itu.
+## Kenapa FourBot beda
 
-## 3. Setup lokal
+Kebanyakan bot cuma jawab command. FourBot **tahu apa yang dia jagakan**:
+
+- Dia nge-ping semua service tiap menit, dan **ngabarin kamu duluan** sebelum user komplain
+- Dia bisa diajak ngobrol (AI) dan **mengambil data asli** lewat tool call — bukan mengarang
+- Dia bisa **menulis kode untuk dirinya sendiri**: kamu minta command baru, dia nulis, kamu approve, langsung jalan — tanpa restart, tanpa deploy manual
+
+## Fitur
+
+### Monitoring & Alerting
+- **Health poller** — cek semua service tiap 60 detik (paralel, timeout per-service)
+- Klasifikasi `UP` / `SLOW` / `DOWN` berdasarkan latency & error
+- Alert insiden ke channel admin — dan saat pulih, **pesan alert yang sama diedit** jadi 🟢 recovered + durasi downtime (nol spam)
+- Respons HTTP apa pun (termasuk 404) dihitung hidup — cuma error jaringan, timeout, atau 5xx yang dianggap down
+- `/status` — grid status per project **+ diagram topologi** (core API → 4 app)
+
+### Notifikasi Antar-Service
+- `POST /notify/:project` — service lain bisa kirim embed ke Discord lewat bot (auth via `X-Notify-Key`)
+- Embed warna & level per project (info/warn/error), audit log ke SQLite
+
+### AI Chat dengan Tool Call
+- Tag atau reply bot → dijawab AI (GLM 5.3 Flash via provider OpenAI-compatible)
+- Baca konteks 14 pesan terakhir, jadi obrolannya nyambung
+- Tools: `get_service_status` (live check), `get_incidents`, `get_bot_info`, `list_plugins` (command per server), `manage_feature`, `remove_plugin`, `propose_plugin`
+- Persona bisa diset lewat system prompt dinamis (owner dikenali via `OWNER_ID`)
+
+### Self-Implementation (bintang utamanya)
+```
+user   : @FourBot bikinin command /dice dong
+bot    : menulis kode plugin lengkap
+       : "aku izin dulu ke @owner ya"
+owner  : klik [✅ Approve] di channel admin
+bot    : validasi → hot-load → command langsung aktif
+       : kabarin balik ke channel: "/dice udah jadi!"
+```
+- **Per-guild**: command baru cuma aktif di server tempat dia dibuat — server lain tidak melihatnya
+- **Owner lintas server**: owner bisa approve & menghapus plugin di guild mana pun
+- **Sandbox**: kode plugin dilarang akses filesystem, network, `eval`, dan env — divalidasi otomatis sebelum aktif
+- **Rollback otomatis**: import gagal → file dibuang, registry bersih, bot tetap hidup
+- **Tahan restart**: proposal pending disimpan ke disk, otomatis di-restore + embed approve dikirim ulang saat bot nyala lagi
+- **Hapus dengan konfirmasi**: command yang sama di beberapa server → bot nanya dulu mau hapus yang mana
+
+### HTTP API (Elysia)
+| Endpoint | Keterangan |
+|---|---|
+| `GET /health` | status bot (uptime, discord, db) |
+| `GET /status` | status semua service (JSON, auth) |
+| `POST /notify/:project` | kirim notifikasi (auth `X-Notify-Key`) |
+
+## Stack
+
+- **Bun** — runtime + SQLite built-in
+- **Elysia** — HTTP API
+- **discord.js** — gateway & slash command
+- **Plugin system** — dynamic `import()`, hot-load, sandbox validator
+
+## Menjalankan
 
 ```bash
 bun install
-cp env.example .env      # lalu isi nilai asli
+cp env.example .env   # isi token Discord, channel, OWNER_ID, API key AI
 bun run dev
 ```
 
-Deploy slash command ke guild (sekali setiap kali daftar command berubah). Command slash FourBot kini didaftarkan **per-guild**; `deploy-commands.ts` otomatis sinkron ke semua guild tempat bot tinggal dan menghapus global command yang lama:
+Slash command didaftarkan per-guild (instan) secara otomatis saat bot start — atau manual:
 
 ```bash
 bun run src/bot/deploy-commands.ts
 ```
 
-## 4. Environment variables
-
-| Variable | Keterangan |
-| --- | --- |
-| `DISCORD_TOKEN` | Token bot Discord (aktifkan *Message Content Intent* di Bot settings) |
-| `DISCORD_GUILD_ID` | ID guild utama untuk deploy slash command |
-| `CH_ADMIN` | ID channel `#four-admin` (alert & kontrol) |
-| `CH_LOG` | ID channel `#four-log` (notifikasi gabungan) |
-| `NOTIFY_KEY` | Secret untuk `POST /notify/:project` (header `X-Notify-Key`) |
-| `PORT` | Port HTTP API (default `3011`) |
-| `DB_PATH` | Jalur file SQLite (default `data/fourbot.sqlite`) |
-| `FOURBOT_PROFILE` | `all` atau satu project: `fourflix` \| `fournime` \| `fourcomic` \| `fourhua` |
-| `OWNER_ID` | User ID Discord pemilik bot (approve plugin, `remove_plugin`) |
-| `KENARI_BASE_URL` | Base URL API Kenari (default `https://kenari.id/v1`) |
-| `KENARI_MODEL` | Model AI untuk chat (default `glm-5-3-flash`) |
-| `KENARI_REASONING` | Level reasoning model AI (default `low`) |
-
-## 5. API
-
-Kirim notifikasi dari project lain (contoh dari FourAPI di server):
-
-```bash
-curl -X POST http://127.0.0.1:3011/notify/fourapi \
-  -H 'X-Notify-Key: <NOTIFY_KEY>' \
-  -H 'Content-Type: application/json' \
-  -d '{"level":"error","event":"oom","title":"FourAPI OOM","message":"Process killed, MemoryMax 5G terlampaui"}'
-```
-
-Cek API hidup:
-
-```bash
-curl http://127.0.0.1:3011/health
-```
-
-## 6. Deploy ke SEMATA
-
-Pola sama seperti FourAPI (unit systemd **user**, jalankan sebagai `sikap_new`):
-
-1. Commit lokal:
-
-   ```bash
-   git add -A && git commit -m "..."
-   ```
-
-2. Salin ke server (atau `git pull` di server):
-
-   ```bash
-   scp -r src package.json tsconfig.json sikap_new@192.168.21.24:/home/sikap_new/fourbot/FourBot/
-   ```
-
-   scp juga folder `src/plugins` (termasuk `pending`) supaya proposal plugin yang belum di-approve ikut terbawa:
-
-   ```bash
-   scp -r src/plugins sikap_new@192.168.21.24:/home/sikap_new/fourbot/FourBot/src/
-   ```
-
-3. **PENTING** — scp dari Windows membawa CRLF; rapikan di server:
-
-   ```bash
-   sed -i 's/\r$//' /home/sikap_new/fourbot/FourBot/src/**/*.ts /home/sikap_new/fourbot/FourBot/src/*.ts /home/sikap_new/fourbot/FourBot/package.json /home/sikap_new/fourbot/FourBot/tsconfig.json
-   ```
-
-4. (Hanya pertama kali / saat service file berubah) pasang unit:
-
-   ```bash
-   mkdir -p ~/.config/systemd/user
-   cp ~/.fourbot/FourBot/deploy/fourbot.service ~/.config/systemd/user/  # atau salin via scp
-   ```
-
-5. Reload & restart:
-
-   ```bash
-   systemctl --user daemon-reload && systemctl --user restart fourbot
-   ```
-
-6. Cek log:
-
-   ```bash
-   journalctl --user -u fourbot -n 20 --no-pager
-   ```
-
-> Catatan: unit memakai `%h/.bun/bin/bun`. Jika bun terpasang di lokasi lain di server, cek dengan `which bun` lalu sesuaikan `ExecStart`.
->
-> Catatan: proposal plugin yang belum di-approve disimpan di `src/plugins/pending/` dan di-restore otomatis saat service start.
-
-## 7. Struktur folder
+## Struktur
 
 ```
-FourBot/
-├── src/
-│   ├── index.ts          # entrypoint: validate → migrate → bot → api → poller
-│   ├── config.ts         # config env + validateConfig()
-│   ├── bot/
-│   │   ├── client.ts     # startBot() — login discord.js
-│   │   └── deploy-commands.ts
-│   ├── api/
-│   │   └── index.ts      # startApi() — Elysia di 127.0.0.1:3011 (/health, /status, /notify/:project)
-│   ├── monitor/
-│   │   ├── poller.ts     # startPoller() — health check tiap 60 detik + alert/recover
-│   │   └── check.ts      # helper health check per service
-│   ├── ai/
-│   │   ├── llm.ts        # client GLM 5.3 Flash (kenari.id)
-│   │   └── tools.ts      # tools AI: status, insiden, info bot, registry plugin
-│   ├── plugins/
-│   │   ├── types.ts      # tipe plugin & proposal
-│   │   ├── loader.ts     # hot-load + scan keamanan (fs/net/eval/env) + rollback
-│   │   ├── manager.ts    # registry plugin per-guild + remove_plugin
-│   │   └── pending/      # proposal belum di-approve (persist ke disk)
-│   └── lib/
-│       ├── db.ts         # Bun.sqlite + migrate()
-│       ├── projects.ts   # registry 4 project
-│       └── embed.ts      # helper EmbedBuilder
-├── deploy/
-│   └── fourbot.service   # systemd user unit
-├── env.example
-├── package.json
-└── tsconfig.json
+src/
+├── index.ts              # entrypoint
+├── config.ts             # env + validasi
+├── bot/
+│   ├── client.ts         # discord.js client
+│   ├── commands/         # /status, /ping + registry plugin
+│   └── handlers/         # interaksi & message (AI trigger)
+├── api/                  # Elysia: /health, /status, /notify/:project
+├── monitor/              # health poller + checker
+├── ai/                   # LLM client + tools
+├── plugins/              # self-implementation: loader, manager, sandbox
+│   └── pending/          # proposal menunggu approve
+└── lib/                  # registry project, sqlite, embed
 ```
 
-## 8. Roadmap
+## Roadmap
 
-- **Phase 1 (selesai)** — `/status`, `/ping`, health poller anti-spam dengan recover edit, `POST /notify/:project`, ops API (`/health`, `/status`), AI chat (GLM 5.3 Flash), self-implementation plugin per-guild.
-- **Phase 2** — `/logs` (tail journalctl), `/movie` & `/content` (query data project), `/subscribe` notifikasi rilis, command moderasi.
-- **Phase 3** — `/restart` dan `/deploy` service langsung dari Discord (dengan konfirmasi).
-- **Nanti** — FourTune: bot musik, project terpisah.
+- [x] Monitoring + alerting anti-spam
+- [x] Notify API antar project
+- [x] AI chat + tool call
+- [x] Self-implementation plugin per-guild
+- [ ] `/content` — jelajah katalog 4 project dari Discord
+- [ ] `/subscribe` — notifikasi rilis episode/chapter baru
+- [ ] `/logs` & `/restart` service dari Discord
+- [ ] FourTune — bot musik (project terpisah)
+
+## Lisensi
+
+MIT

@@ -10,14 +10,16 @@ export interface CheckResult {
   downSince: string | null
 }
 
-/** Ping satu service, ukur latency. Tidak pernah throw. */
+/** Ping satu service, ukur latency. Tidak pernah throw.
+ * Klasifikasi: respons HTTP apa pun (termasuk 404) = service hidup -> up/slow.
+ * Hanya error jaringan, timeout, atau 5xx yang dianggap down. */
 export async function checkService(projectKey: string, service: ServiceDef): Promise<CheckResult> {
   const started = performance.now()
   try {
     const res = await fetch(service.url, { signal: AbortSignal.timeout(config.healthTimeoutMs) })
     const latencyMs = Math.round(performance.now() - started)
-    if (!res.ok) {
-      return { service, projectKey, status: 'down', latencyMs: null, downSince: new Date().toISOString() }
+    if (res.status >= 500) {
+      return { service, projectKey, status: 'down', latencyMs, downSince: new Date().toISOString() }
     }
     return {
       service,

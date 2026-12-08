@@ -119,6 +119,27 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
       ? `**Semua service sehat** — ${summaryParts.join(' · ')}`
       : `**${countDown} dari ${total} service down** — ${summaryParts.join(' · ')}`
 
+  // ---- diagram topologi: 4 app memakai 4 instansi FourAPI (tanpa port) ----
+  const markOf = (key: string): string => {
+    const r = results.find((x) => x.service.key === key)
+    return r?.status === 'up' ? 'o' : r?.status === 'slow' ? '~' : 'x'
+  }
+  const apiMark = (app: string): string => {
+    const api = groups.find((g) => g.project.key === app)?.checks.find((c) => c.service.kind === 'api')
+    return api?.status === 'up' ? 'o' : api?.status === 'slow' ? '~' : 'x'
+  }
+  const diagram = [
+    '  FourAPI — satu core API, empat instansi',
+    '  ────────────────────────────────────────',
+    `  ${markOf('fourflix-web')} fourflix   ->  ${apiMark('fourflix')} fourapi`,
+    `  ${markOf('fournime-web')} fournime   ->  ${apiMark('fournime')} fourapi`,
+    `  ${markOf('fourcomic-web')} fourcomic  ->  ${apiMark('fourcomic')} fourapi`,
+    `  ${markOf('fourhua-web')} fourhua    ->  ${apiMark('fourhua')} fourapi`,
+    '  ',
+    '  o = up   ~ = slow   x = down',
+    '  fourbot: komponen ini (3011)',
+  ].join('\n')
+
   // ---- field per project (grid 2x2) ----
   const fields = groups.map(({ project, checks }, i) => {
     const rows = checks.map((r) => {
@@ -144,7 +165,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
   const uptimeS = Math.floor(process.uptime())
   const embed = statusEmbed({
     title: 'Four Project — Status',
-    description: headline,
+    description: `${headline}\n\`\`\`\n${diagram}\n\`\`\``,
     color,
     fields,
     footer: `FourBot · profile ${scope} · uptime ${formatDuration(uptimeS)}`,
