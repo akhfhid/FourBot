@@ -1,0 +1,6 @@
+# Samakan line ending lintas OS (repo dipakai di Windows & Linux/server)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary

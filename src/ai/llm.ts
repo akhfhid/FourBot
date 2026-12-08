@@ -5,8 +5,8 @@ import { Elysia } from 'elysia'
  * Model: solar-mini-4-5:free — reasoning none, tool call didukung bila provider mengizinkan.
  */
 
-const BASE_URL = process.env.KENARI_BASE_URL ?? 'https://api.kenari.ai/v1'
-const MODEL = process.env.KENARI_MODEL ?? 'solar-mini-4-5:free'
+const BASE_URL = process.env.KENARI_BASE_URL ?? 'https://kenari.id/v1'
+const MODEL = process.env.KENARI_MODEL ?? 'glm-5-3-flash'
 
 export interface ToolDef {
   type: 'function'
@@ -45,8 +45,8 @@ export async function chat(messages: ChatMessage[], tools?: ToolDef[]): Promise<
       model: MODEL,
       messages,
       ...(tools && tools.length > 0 ? { tools, tool_choice: 'auto' } : {}),
-      // reasoning none — provider style OpenRouter-style param (abaikan bila tidak didukung)
-      reasoning_effort: 'none',
+      // reasoning level — bisa diatur via KENARI_REASONING (none | low | medium | high)
+      reasoning_effort: process.env.KENARI_REASONING ?? 'low',
       temperature: 0.7,
       max_tokens: 1024,
     }),

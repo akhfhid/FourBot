@@ -2,6 +2,8 @@ import { Client, Events, GatewayIntentBits } from 'discord.js'
 import { config } from '../config'
 import { registerInteractionHandlers } from './handlers/interaction'
 import { registerMessageHandlers } from './handlers/message'
+import { initPluginManager } from '../plugins/manager'
+import { ensurePluginsLoaded } from './commands'
 
 /**
  * Client bot level module. Dibuat sekali di startBot(),
@@ -29,9 +31,15 @@ export async function startBot(): Promise<Client> {
 
   registerInteractionHandlers(client)
   registerMessageHandlers(client)
+  initPluginManager(client)
 
-  client.once(Events.ClientReady, (c) => {
+  client.once(Events.ClientReady, async (c) => {
     console.log(`[bot] logged in as ${c.user.tag}`)
+    try {
+      await ensurePluginsLoaded()
+    } catch (err) {
+      console.error('[bot] gagal memuat plugin:', err)
+    }
   })
 
   client.on(Events.Error, (err) => {

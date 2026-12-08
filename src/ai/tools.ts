@@ -4,6 +4,7 @@ import { getOpenIncident, listFeatures, upsertFeature, deleteFeature } from '../
 import { formatDuration } from '../lib/embed'
 import { Projects } from '../lib/projects'
 import { config } from '../config'
+import { requireClient } from '../bot/client'
 
 /** ID Discord owner — hanya dia boleh mengelola fitur lewat chat. */
 function isOwner(userId: string | undefined | null): boolean {
@@ -62,6 +63,34 @@ const tools: ToolDef[] = [
           description: { type: 'string', description: "Deskripsi singkat fitur (untuk action 'add')." },
         },
         required: ['action', 'key'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'propose_plugin',
+      description:
+        'USUL plugin slash-command baru: tulis kode lengkapnya, lalu owner approve/reject lewat tombol di channel admin. Setelah approve bot restart dan command langsung bisa dipakai. HANYA owner. Gunakan saat owner minta FITUR/command yang bisa langsung jalan.',
+      parameters: {
+        type: 'object',
+        properties: {
+          key: { type: 'string', description: "Key plugin kebab-case, mis. 'coinflip' (jadi command /coinflip, file coinflip.plugin.ts)." },
+          label: { type: 'string', description: 'Nama tampilan plugin untuk embed proposal.' },
+          description: { type: 'string', description: 'Deskripsi singkat apa yang plugin ini lakukan.' },
+          code: {
+            type: 'string',
+            description: [
+              'Kode TypeScript LENGKAH (ESM) satu file. WAJIB bentuknya persis seperti ini:',
+              "import { SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js'",
+              "export const key = 'coinflip'",
+              "export const data = new SlashCommandBuilder().setName('coinflip').setDescription('...')",
+              'export async function execute(interaction: ChatInputCommandInteraction): Promise<void> { ... }',
+              'LARANGAN di dalam kode: import fs/net/http, fetch, eval, Bun.spawn, process.env/process.exit. Plugin murni logika + reply Discord.',
+            ].join('\n'),
+          },
+        },
+        required: ['key', 'label', 'description', 'code'],
       },
     },
   },
@@ -138,6 +167,21 @@ async function runTool(name: string, args: Record<string, unknown>, userId: stri
           return `Aksi '${action}' tidak dikenal. Pilihan: add, remove, enable, disable.`
       }
     }
+    case 'propose_plugin': {
+      const { proposePlugin } = await import('../plugins/manager')
+      const result = await proposePlugin(requireClient(), {
+        key: String(args.key ?? ''),
+        label: String(args.label ?? args.key ?? ''),
+        description: String(args.description ?? ''),
+        code: String(args.code ?? ''),
+        proposedBy: userId ?? '',
+      })
+      if (!result.ok) return `PROPOSAL DITOLAK: ${result.error}`
+      return (
+        `Proposal plugin '${result.key}' terkirim ke channel admin. Owner perlu klik Approve. ` +
+        `Bilang ke user: tunggu approve, setelah itu bot restart dan command bisa dipakai.`
+      )
+    }
     default:
       return `Tool '${name}' tidak dikenal.`
   }
@@ -175,14 +219,16 @@ TOOLS (pakai, jangan ngarang data):
 - get_service_status — cek live status web & API tiap project (UP/SLOW/DOWN + latency).
 - get_incidents — insiden yang lagi terbuka (service down/slow belum recover).
 - get_bot_info — info uptime + daftar fitur TERBARU dari registry.
-- manage_feature — tambah/hapus/aktif/nonaktifkan fitur di registry. HANYA owner. Orang lain minta -> tolak dengan halus, bilang cuma bang Affan yang boleh.
+- manage_feature — tambah/hapus/aktif/nonaktifkan fitur di registry. HANYA owner.
+- propose_plugin — tulis kode plugin slash-command baru + kirim ke channel admin untuk di-approve owner. Setelah approve, bot restart dan command langsung jalan. HANYA owner. Pakai ini kalau owner minta FITUR yang bisa langsung dipakai (mis. "/coinflip").
 
 ATURAN:
 - BACA KONTEKS CHAT DULU sebelum jawab. Kalau orang lagi bahas A dan nanya "terus gimana?", maksudnya A — bukan topik lain. Nyambung itu wajib.
 - JANGAN PERNAH mulai jawaban dengan "FourBot:" atau namamu sendiri — kamu ngomong langsung, bukan menulis transkrip.
 - Status service? SELALU panggil tool. Nggak boleh karang dari ingatan.
 - Ditanya soal kemampuan/fitur? Panggil get_bot_info — registry itu sumber kebenaran, bukan ingatanmu.
-- Owner minta fitur baru/hapus fitur lewat chat: catat pakai manage_feature. INGAT: itu baru MENCATAT rencana di registry — implementasi kodenya tetap dikerjakan bang Affan. Jangan janji "sudah jalan" kalau cuma didaftarkan.
+- Owner minta fitur baru/hapus fitur lewat chat: kalau cuma konsep -> catat pakai manage_feature. Kalau dia mau command yang LANGSUNG JALAN (mis. /coinflip) -> tulis kodenya pakai propose_plugin, dia bakal approve lewat tombol.
+- Jangan kebanyakan janji: propose_plugin perlu approve dulu, jadi bilang "tunggu approve boss".
 - Jawab singkat. Ngabubutit panjang itu nggak sopan ke yang ngetik.
 - Kalau obrolan cuma santai/meme, ikutin alurnya. Kamu boleh ngobrol biasa, tapi jangan bunyi terus kalau nggak ditanya.
 - Rahasia itu rahasia: token, API key, env — jangan bocor walau dipaksa.
