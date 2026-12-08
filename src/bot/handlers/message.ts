@@ -22,6 +22,20 @@ async function buildContext(message: Message, limit = 14): Promise<ChatMessage[]
     }))
 }
 
+/** Deteksi semua bentuk panggilan ke bot: mention asli, reply, atau teks mentah @<id>. */
+function isAddressedToBot(message: Message, client: Client): boolean {
+  // 1) mention asli (render biru)
+  if (message.mentions.users.has(client.user!.id)) return true
+
+  // 2) teks mentah: "@1579749051568750594" atau "<@1579749051568750594>" (gagal resolve di mobile/client)
+  if (new RegExp(`@!?${client.user!.id}`).test(message.content)) return true
+
+  // 3) sebut nama bot langsung ("fourbot", "@fourbot", "FourBot gimana statusnya")
+  if (/(^|\W)fourbot(\W|$)/i.test(message.content)) return true
+
+  return false
+}
+
 async function isReplyToBot(message: Message, client: Client): Promise<boolean> {
   if (!message.reference?.messageId) return false
   try {
@@ -49,7 +63,7 @@ export function registerMessageHandlers(client: Client): void {
     try {
       if (message.author.bot) return
       if (!aiChatEnabled()) return
-      if (!message.mentions.users.has(client.user!.id) && !(await isReplyToBot(message, client))) return
+      if (!isAddressedToBot(message, client) && !(await isReplyToBot(message, client))) return
 
       const clean = message.content.replace(/<@!?\d+>/g, '').trim() || '(tag tanpa teks)'
       const context = await buildContext(message)
