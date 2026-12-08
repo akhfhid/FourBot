@@ -1,0 +1,633 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="758" viewBox="0 0 960 758" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1117"/><stop offset="1" stop-color="#090A0E"/></linearGradient>
+  <linearGradient id="word" gradientUnits="userSpaceOnUse" x1="' + str((W - word_w) / 2) + '" y1="0" x2="' + str((W + word_w) / 2) + '" y2="0"><stop offset="0" stop-color="#48D120"/><stop offset="0.5" stop-color="#22C3A6"/><stop offset="1" stop-color="#5865F2"/></linearGradient>
+  <radialGradient id="glowL" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#38AF1D" stop-opacity="0.22"/><stop offset="1" stop-color="#38AF1D" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5865F2" stop-opacity="0.28"/><stop offset="1" stop-color="#5865F2" stop-opacity="0"/></radialGradient>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.025"/></pattern>
+  <clipPath id="win"><rect x="0.5" y="0.5" width="959" height="757" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#win)">
+<rect x="0" y="0" width="960" height="758" fill="url(#bg)"/>
+<rect x="0" y="0" width="960" height="40" fill="#1A1D26"/>
+<rect x="0" y="39" width="960" height="1" fill="#262A36"/>
+<circle cx="22" cy="20.0" r="6.5" fill="#FF5F57"/>
+<circle cx="44" cy="20.0" r="6.5" fill="#FEBC2E"/>
+<circle cx="66" cy="20.0" r="6.5" fill="#28C840"/>
+<text x="480" y="25" fill="#8B90A0" font-size="13" font-weight="400" text-anchor="middle" >fourbot — discord — 80×24</text>
+<text x="32" y="74" fill="#5865F2" font-size="15" font-weight="700" text-anchor="start" >~/four-project</text>
+<text x="167" y="74" fill="#48D120" font-size="15" font-weight="700" text-anchor="start" >❯</text>
+<text x="185" y="74" fill="#E6E8EF" font-size="15" font-weight="400" text-anchor="start" >fourbot --start</text>
+<ellipse cx="264.0" cy="261.0" rx="299.7" ry="260.09999999999997" fill="url(#glowL)"/>
+<ellipse cx="687.0" cy="261.0" rx="315.90000000000003" ry="260.09999999999997" fill="url(#glowR)"/>
+<rect x="196.5" y="108" width="234" height="9" fill="#FEFEFE"/>
+<rect x="187.5" y="117" width="234" height="9" fill="#FEFEFE"/>
+<rect x="178.5" y="126" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="187.5" y="126" width="225" height="9" fill="#FEFEFE"/>
+<rect x="412.5" y="126" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="178.5" y="135" width="234" height="9" fill="#FEFEFE"/>
+<rect x="169.5" y="144" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="178.5" y="144" width="225" height="9" fill="#FEFEFE"/>
+<rect x="403.5" y="144" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="169.5" y="153" width="234" height="9" fill="#FEFEFE"/>
+<rect x="160.5" y="162" width="234" height="9" fill="#FEFEFE"/>
+<rect x="151.5" y="171" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="160.5" y="171" width="63" height="9" fill="#FEFEFE"/>
+<rect x="223.5" y="171" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="151.5" y="180" width="72" height="9" fill="#FEFEFE"/>
+<rect x="142.5" y="189" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="151.5" y="189" width="63" height="9" fill="#FEFEFE"/>
+<rect x="142.5" y="198" width="72" height="9" fill="#FEFEFE"/>
+<rect x="133.5" y="207" width="72" height="9" fill="#FEFEFE"/>
+<rect x="232.5" y="207" width="135" height="9" fill="#38AF1D"/>
+<rect x="367.5" y="207" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="124.5" y="216" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="133.5" y="216" width="63" height="9" fill="#FEFEFE"/>
+<rect x="196.5" y="216" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="223.5" y="216" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="232.5" y="216" width="135" height="9" fill="#38AF1D"/>
+<rect x="124.5" y="225" width="72" height="9" fill="#FEFEFE"/>
+<rect x="223.5" y="225" width="144" height="9" fill="#38AF1D"/>
+<rect x="115.5" y="234" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="124.5" y="234" width="63" height="9" fill="#FEFEFE"/>
+<rect x="214.5" y="234" width="144" height="9" fill="#38AF1D"/>
+<rect x="115.5" y="243" width="72" height="9" fill="#FEFEFE"/>
+<rect x="205.5" y="243" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="214.5" y="243" width="135" height="9" fill="#38AF1D"/>
+<rect x="349.5" y="243" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="106.5" y="252" width="72" height="9" fill="#FEFEFE"/>
+<rect x="205.5" y="252" width="144" height="9" fill="#38AF1D"/>
+<rect x="106.5" y="261" width="63" height="9" fill="#FEFEFE"/>
+<rect x="169.5" y="261" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="196.5" y="261" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="205.5" y="261" width="135" height="9" fill="#38AF1D"/>
+<rect x="340.5" y="261" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="97.5" y="270" width="9" height="9" fill="#FEFEFE" fill-opacity="0.45"/>
+<rect x="106.5" y="270" width="63" height="9" fill="#FEFEFE"/>
+<rect x="196.5" y="270" width="63" height="9" fill="#38AF1D"/>
+<rect x="259.5" y="270" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="187.5" y="279" width="72" height="9" fill="#38AF1D"/>
+<rect x="178.5" y="288" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="187.5" y="288" width="63" height="9" fill="#38AF1D"/>
+<rect x="178.5" y="297" width="72" height="9" fill="#38AF1D"/>
+<rect x="169.5" y="306" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="178.5" y="306" width="63" height="9" fill="#38AF1D"/>
+<rect x="169.5" y="315" width="63" height="9" fill="#38AF1D"/>
+<rect x="232.5" y="315" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="160.5" y="324" width="72" height="9" fill="#38AF1D"/>
+<rect x="151.5" y="333" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="160.5" y="333" width="63" height="9" fill="#38AF1D"/>
+<rect x="223.5" y="333" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="151.5" y="342" width="72" height="9" fill="#38AF1D"/>
+<rect x="142.5" y="351" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="151.5" y="351" width="63" height="9" fill="#38AF1D"/>
+<rect x="142.5" y="360" width="63" height="9" fill="#38AF1D"/>
+<rect x="205.5" y="360" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="133.5" y="369" width="72" height="9" fill="#38AF1D"/>
+<rect x="124.5" y="378" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="133.5" y="378" width="63" height="9" fill="#38AF1D"/>
+<rect x="196.5" y="378" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="124.5" y="387" width="72" height="9" fill="#38AF1D"/>
+<rect x="115.5" y="396" width="9" height="9" fill="#38AF1D" fill-opacity="0.45"/>
+<rect x="124.5" y="396" width="63" height="9" fill="#38AF1D"/>
+<rect x="115.5" y="405" width="72" height="9" fill="#38AF1D"/>
+<rect x="610.5" y="126" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="619.5" y="126" width="18" height="9" fill="#5865F2"/>
+<rect x="736.5" y="126" width="18" height="9" fill="#5865F2"/>
+<rect x="754.5" y="126" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="583.5" y="135" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="592.5" y="135" width="54" height="9" fill="#5865F2"/>
+<rect x="727.5" y="135" width="54" height="9" fill="#5865F2"/>
+<rect x="781.5" y="135" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="565.5" y="144" width="243" height="9" fill="#5865F2"/>
+<rect x="556.5" y="153" width="261" height="9" fill="#5865F2"/>
+<rect x="556.5" y="162" width="261" height="9" fill="#5865F2"/>
+<rect x="547.5" y="171" width="279" height="9" fill="#5865F2"/>
+<rect x="538.5" y="180" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="547.5" y="180" width="279" height="9" fill="#5865F2"/>
+<rect x="826.5" y="180" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="538.5" y="189" width="297" height="9" fill="#5865F2"/>
+<rect x="529.5" y="198" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="538.5" y="198" width="297" height="9" fill="#5865F2"/>
+<rect x="835.5" y="198" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="529.5" y="207" width="315" height="9" fill="#5865F2"/>
+<rect x="529.5" y="216" width="315" height="9" fill="#5865F2"/>
+<rect x="520.5" y="225" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="529.5" y="225" width="315" height="9" fill="#5865F2"/>
+<rect x="844.5" y="225" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="520.5" y="234" width="99" height="9" fill="#5865F2"/>
+<rect x="619.5" y="234" width="18" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="637.5" y="234" width="99" height="9" fill="#5865F2"/>
+<rect x="736.5" y="234" width="18" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="754.5" y="234" width="99" height="9" fill="#5865F2"/>
+<rect x="520.5" y="243" width="90" height="9" fill="#5865F2"/>
+<rect x="646.5" y="243" width="81" height="9" fill="#5865F2"/>
+<rect x="763.5" y="243" width="90" height="9" fill="#5865F2"/>
+<rect x="520.5" y="252" width="81" height="9" fill="#5865F2"/>
+<rect x="655.5" y="252" width="63" height="9" fill="#5865F2"/>
+<rect x="772.5" y="252" width="81" height="9" fill="#5865F2"/>
+<rect x="511.5" y="261" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="520.5" y="261" width="81" height="9" fill="#5865F2"/>
+<rect x="655.5" y="261" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="664.5" y="261" width="45" height="9" fill="#5865F2"/>
+<rect x="709.5" y="261" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="772.5" y="261" width="81" height="9" fill="#5865F2"/>
+<rect x="853.5" y="261" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="511.5" y="270" width="81" height="9" fill="#5865F2"/>
+<rect x="592.5" y="270" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="655.5" y="270" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="664.5" y="270" width="45" height="9" fill="#5865F2"/>
+<rect x="709.5" y="270" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="772.5" y="270" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="781.5" y="270" width="81" height="9" fill="#5865F2"/>
+<rect x="511.5" y="279" width="90" height="9" fill="#5865F2"/>
+<rect x="655.5" y="279" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="664.5" y="279" width="45" height="9" fill="#5865F2"/>
+<rect x="709.5" y="279" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="772.5" y="279" width="90" height="9" fill="#5865F2"/>
+<rect x="511.5" y="288" width="90" height="9" fill="#5865F2"/>
+<rect x="655.5" y="288" width="63" height="9" fill="#5865F2"/>
+<rect x="772.5" y="288" width="90" height="9" fill="#5865F2"/>
+<rect x="511.5" y="297" width="99" height="9" fill="#5865F2"/>
+<rect x="646.5" y="297" width="81" height="9" fill="#5865F2"/>
+<rect x="763.5" y="297" width="99" height="9" fill="#5865F2"/>
+<rect x="511.5" y="306" width="108" height="9" fill="#5865F2"/>
+<rect x="619.5" y="306" width="18" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="637.5" y="306" width="99" height="9" fill="#5865F2"/>
+<rect x="736.5" y="306" width="18" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="754.5" y="306" width="108" height="9" fill="#5865F2"/>
+<rect x="511.5" y="315" width="351" height="9" fill="#5865F2"/>
+<rect x="511.5" y="324" width="351" height="9" fill="#5865F2"/>
+<rect x="511.5" y="333" width="351" height="9" fill="#5865F2"/>
+<rect x="511.5" y="342" width="81" height="9" fill="#5865F2"/>
+<rect x="592.5" y="342" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="601.5" y="342" width="171" height="9" fill="#5865F2"/>
+<rect x="772.5" y="342" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="781.5" y="342" width="81" height="9" fill="#5865F2"/>
+<rect x="520.5" y="351" width="81" height="9" fill="#5865F2"/>
+<rect x="619.5" y="351" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="628.5" y="351" width="117" height="9" fill="#5865F2"/>
+<rect x="745.5" y="351" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="772.5" y="351" width="81" height="9" fill="#5865F2"/>
+<rect x="529.5" y="360" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="538.5" y="360" width="81" height="9" fill="#5865F2"/>
+<rect x="655.5" y="360" width="63" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="754.5" y="360" width="81" height="9" fill="#5865F2"/>
+<rect x="835.5" y="360" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="547.5" y="369" width="72" height="9" fill="#5865F2"/>
+<rect x="754.5" y="369" width="72" height="9" fill="#5865F2"/>
+<rect x="565.5" y="378" width="45" height="9" fill="#5865F2"/>
+<rect x="763.5" y="378" width="45" height="9" fill="#5865F2"/>
+<rect x="583.5" y="387" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="592.5" y="387" width="9" height="9" fill="#5865F2"/>
+<rect x="601.5" y="387" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="763.5" y="387" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<rect x="772.5" y="387" width="9" height="9" fill="#5865F2"/>
+<rect x="781.5" y="387" width="9" height="9" fill="#5865F2" fill-opacity="0.45"/>
+<text x="471" y="270" fill="#6B7080" font-size="30" font-weight="700" text-anchor="middle" >×</text>
+<rect x="210" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="219" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="228" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="237" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="246" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="255" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="264" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="273,455.4 279.1,455.4 279.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="273,458.6 275.9,458.6 275.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="291" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="300" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="309" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="318" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="327" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="336" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="345,455.4 351.1,455.4 351.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="345,458.6 347.9,458.6 347.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="363" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="372" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="381,455.4 387.1,455.4 387.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="381,458.6 383.9,458.6 383.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="417" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="426" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="435,455.4 441.1,455.4 441.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="435,458.6 437.9,458.6 437.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="444" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="453" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="462" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="471" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="480" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="489" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="498,455.4 504.1,455.4 504.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="498,458.6 500.9,458.6 500.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="516" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="525" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="534" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="543" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="552" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="561" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="570,455.4 576.1,455.4 576.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="570,458.6 572.9,458.6 572.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="597" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="606" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="615" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="624" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="633" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="642" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="651,455.4 657.1,455.4 657.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="651,458.6 653.9,458.6 653.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="669" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="678" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="687" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="696" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="705" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="714" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="723" y="448" width="9" height="18" fill="url(#word)"/>
+<rect x="732" y="448" width="9" height="18" fill="url(#word)"/>
+<polyline points="741,455.4 747.1,455.4 747.1,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="741,458.6 743.9,458.6 743.9,466" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="210" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="219" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="237,473.4 230.9,473.4 230.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,476.6 234.1,476.6 234.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,473.4 246,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,476.6 246,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="246,473.4 255,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="246,476.6 255,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="255,473.4 264,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="255,476.6 264,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="264,473.4 273,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="264,476.6 273,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="279.1,466 279.1,476.6 273,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="275.9,466 275.9,473.4 273,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="282" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="291" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="309,473.4 302.9,473.4 302.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="309,476.6 306.1,476.6 306.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="309,473.4 318,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="309,476.6 318,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="318,473.4 327,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="318,476.6 327,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="327,473.4 336,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="327,476.6 336,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="336" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="345" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="354,473.4 360.1,473.4 360.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="354,476.6 356.9,476.6 356.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="363" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="372" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="383.9,466 383.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="387.1,466 387.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="417" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="426" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="437.9,466 437.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="441.1,466 441.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="444" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="453" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="471,473.4 464.9,473.4 464.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,476.6 468.1,476.6 468.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,473.4 480,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,476.6 480,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="480,473.4 489,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="480,476.6 489,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="489" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="498" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="507,473.4 513.1,473.4 513.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="507,476.6 509.9,476.6 509.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="516" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="525" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="543,473.4 536.9,473.4 536.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,476.6 540.1,476.6 540.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,473.4 552,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,476.6 552,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,473.4 561,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,476.6 561,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="561" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="570" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="579,473.4 585.1,473.4 585.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="579,476.6 581.9,476.6 581.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="588" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="597" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="615,473.4 608.9,473.4 608.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="615,476.6 612.1,476.6 612.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="615,473.4 624,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="615,476.6 624,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="624,473.4 633,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="624,476.6 633,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="633,473.4 642,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="633,476.6 642,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="642" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="651" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="660,473.4 666.1,473.4 666.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="660,476.6 662.9,476.6 662.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="671.9,466 671.9,476.6 678,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="675.1,466 675.1,473.4 678,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="678,473.4 687,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="678,476.6 687,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="687,473.4 696,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="687,476.6 696,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="696" y="466" width="9" height="18" fill="url(#word)"/>
+<rect x="705" y="466" width="9" height="18" fill="url(#word)"/>
+<polyline points="723,473.4 716.9,473.4 716.9,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="723,476.6 720.1,476.6 720.1,484" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="723,473.4 732,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="723,476.6 732,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="732,473.4 741,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="732,476.6 741,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="747.1,466 747.1,476.6 741,476.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="743.9,466 743.9,473.4 741,473.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="210" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="219" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="228" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="237" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="246" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="255,491.4 261.1,491.4 261.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="255,494.6 257.9,494.6 257.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="282" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="291" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="302.9,484 302.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="306.1,484 306.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="336" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="345" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="356.9,484 356.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="360.1,484 360.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="363" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="372" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="383.9,484 383.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="387.1,484 387.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="417" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="426" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="437.9,484 437.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="441.1,484 441.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="444" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="453" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="462" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="471" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="480" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="489" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="507,491.4 500.9,491.4 500.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="507,494.6 504.1,494.6 504.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="513.1,484 513.1,494.6 507,494.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="509.9,484 509.9,491.4 507,491.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="516" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="525" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="534" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="543" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="552" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="561" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="579,491.4 572.9,491.4 572.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="579,494.6 576.1,494.6 576.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="585.1,484 585.1,494.6 579,494.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="581.9,484 581.9,491.4 579,491.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="588" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="597" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="608.9,484 608.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="612.1,484 612.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="642" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="651" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="662.9,484 662.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="666.1,484 666.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="696" y="484" width="9" height="18" fill="url(#word)"/>
+<rect x="705" y="484" width="9" height="18" fill="url(#word)"/>
+<polyline points="716.9,484 716.9,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="720.1,484 720.1,502" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="210" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="219" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="237,509.4 230.9,509.4 230.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,512.6 234.1,512.6 234.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,509.4 246,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="237,512.6 246,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="246,509.4 255,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="246,512.6 255,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="261.1,502 261.1,512.6 255,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="257.9,502 257.9,509.4 255,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="282" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="291" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="302.9,502 302.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="306.1,502 306.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="336" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="345" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="356.9,502 356.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="360.1,502 360.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="363" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="372" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="383.9,502 383.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="387.1,502 387.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="417" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="426" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="437.9,502 437.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="441.1,502 441.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="444" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="453" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="471,509.4 464.9,509.4 464.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,512.6 468.1,512.6 468.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,509.4 480,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="471,512.6 480,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="480,509.4 489,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="480,512.6 489,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="489" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="498" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="507,509.4 513.1,509.4 513.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="507,512.6 509.9,512.6 509.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="516" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="525" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="543,509.4 536.9,509.4 536.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,512.6 540.1,512.6 540.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,509.4 552,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,512.6 552,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,509.4 561,509.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,512.6 561,512.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="561" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="570" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="579,509.4 585.1,509.4 585.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="579,512.6 581.9,512.6 581.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="588" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="597" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="608.9,502 608.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="612.1,502 612.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="642" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="651" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="662.9,502 662.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="666.1,502 666.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="696" y="502" width="9" height="18" fill="url(#word)"/>
+<rect x="705" y="502" width="9" height="18" fill="url(#word)"/>
+<polyline points="716.9,502 716.9,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="720.1,502 720.1,520" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="210" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="219" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="230.9,520 230.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="234.1,520 234.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="284.9,520 284.9,530.6 291,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="288.1,520 288.1,527.4 291,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="291" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="300" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="309" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="318" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="327" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="336" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="354,527.4 347.9,527.4 347.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="354,530.6 351.1,530.6 351.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="360.1,520 360.1,530.6 354,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="356.9,520 356.9,527.4 354,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="365.9,520 365.9,530.6 372,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="369.1,520 369.1,527.4 372,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="372" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="381" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="390" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="399" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="408" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="417" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="435,527.4 428.9,527.4 428.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="435,530.6 432.1,530.6 432.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="441.1,520 441.1,530.6 435,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="437.9,520 437.9,527.4 435,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="444" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="453" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="464.9,520 464.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="468.1,520 468.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="489" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="498" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="509.9,520 509.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="513.1,520 513.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="516" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="525" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="534" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="543" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="552" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="561" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="579,527.4 572.9,527.4 572.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="579,530.6 576.1,530.6 576.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="585.1,520 585.1,530.6 579,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="581.9,520 581.9,527.4 579,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="590.9,520 590.9,530.6 597,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="594.1,520 594.1,527.4 597,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="597" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="606" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="615" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="624" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="633" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="642" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="660,527.4 653.9,527.4 653.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="660,530.6 657.1,530.6 657.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="666.1,520 666.1,530.6 660,530.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="662.9,520 662.9,527.4 660,527.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<rect x="696" y="520" width="9" height="18" fill="url(#word)"/>
+<rect x="705" y="520" width="9" height="18" fill="url(#word)"/>
+<polyline points="716.9,520 716.9,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="720.1,520 720.1,538" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="212.9,538 212.9,548.6 219,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="216.1,538 216.1,545.4 219,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="219,545.4 228,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="219,548.6 228,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="234.1,538 234.1,548.6 228,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="230.9,538 230.9,545.4 228,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="293.9,538 293.9,548.6 300,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="297.1,538 297.1,545.4 300,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="300,545.4 309,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="300,548.6 309,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="309,545.4 318,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="309,548.6 318,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="318,545.4 327,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="318,548.6 327,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="327,545.4 336,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="327,548.6 336,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="336,545.4 345,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="336,548.6 345,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="351.1,538 351.1,548.6 345,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="347.9,538 347.9,545.4 345,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="374.9,538 374.9,548.6 381,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="378.1,538 378.1,545.4 381,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="381,545.4 390,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="381,548.6 390,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="390,545.4 399,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="390,548.6 399,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="399,545.4 408,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="399,548.6 408,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="408,545.4 417,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="408,548.6 417,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="417,545.4 426,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="417,548.6 426,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="432.1,538 432.1,548.6 426,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="428.9,538 428.9,545.4 426,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="446.9,538 446.9,548.6 453,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="450.1,538 450.1,545.4 453,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="453,545.4 462,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="453,548.6 462,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="468.1,538 468.1,548.6 462,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="464.9,538 464.9,545.4 462,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="491.9,538 491.9,548.6 498,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="495.1,538 495.1,545.4 498,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="498,545.4 507,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="498,548.6 507,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="513.1,538 513.1,548.6 507,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="509.9,538 509.9,545.4 507,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="518.9,538 518.9,548.6 525,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="522.1,538 522.1,545.4 525,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="525,545.4 534,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="525,548.6 534,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="534,545.4 543,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="534,548.6 543,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,545.4 552,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="543,548.6 552,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,545.4 561,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="552,548.6 561,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="561,545.4 570,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="561,548.6 570,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="576.1,538 576.1,548.6 570,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="572.9,538 572.9,545.4 570,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="599.9,538 599.9,548.6 606,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="603.1,538 603.1,545.4 606,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="606,545.4 615,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="606,548.6 615,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="615,545.4 624,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="615,548.6 624,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="624,545.4 633,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="624,548.6 633,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="633,545.4 642,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="633,548.6 642,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="642,545.4 651,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="642,548.6 651,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="657.1,538 657.1,548.6 651,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="653.9,538 653.9,545.4 651,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="698.9,538 698.9,548.6 705,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="702.1,538 702.1,545.4 705,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="705,545.4 714,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="705,548.6 714,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="720.1,538 720.1,548.6 714,548.6" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<polyline points="716.9,538 716.9,545.4 714,545.4" fill="none" stroke="#3A3F52" stroke-width="1.1"/>
+<text x="480" y="582" fill="#8B90A0" font-size="14" font-weight="400" text-anchor="middle" letter-spacing="1">bot discord yang bisa mengembangkan dirinya sendiri</text>
+<g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.615;1" dur="0.65s" fill="freeze"/>
+<text x="140" y="622" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >[</text>
+<text x="163" y="622" fill="#48D120" font-size="14" font-weight="700" text-anchor="middle" >OK</text>
+<text x="179" y="622" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >]</text>
+<text x="212" y="622" fill="#D4D7E0" font-size="14" font-weight="400" text-anchor="start" >Terhubung ke Discord</text>
+<text x="820" y="622" fill="#5865F2" font-size="14" font-weight="400" text-anchor="end" >online</text>
+</g>
+<g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.773;1" dur="1.10s" fill="freeze"/>
+<text x="140" y="646" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >[</text>
+<text x="163" y="646" fill="#48D120" font-size="14" font-weight="700" text-anchor="middle" >OK</text>
+<text x="179" y="646" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >]</text>
+<text x="212" y="646" fill="#D4D7E0" font-size="14" font-weight="400" text-anchor="start" >Penjaga layanan aktif</text>
+<text x="820" y="646" fill="#5865F2" font-size="14" font-weight="400" text-anchor="end" >cek tiap 60 detik</text>
+</g>
+<g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.839;1" dur="1.55s" fill="freeze"/>
+<text x="140" y="670" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >[</text>
+<text x="163" y="670" fill="#48D120" font-size="14" font-weight="700" text-anchor="middle" >OK</text>
+<text x="179" y="670" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >]</text>
+<text x="212" y="670" fill="#D4D7E0" font-size="14" font-weight="400" text-anchor="start" >Asisten AI siap diajak ngobrol</text>
+<text x="820" y="670" fill="#5865F2" font-size="14" font-weight="400" text-anchor="end" >tool call: on</text>
+</g>
+<g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.875;1" dur="2.00s" fill="freeze"/>
+<text x="140" y="694" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >[</text>
+<text x="163" y="694" fill="#48D120" font-size="14" font-weight="700" text-anchor="middle" >OK</text>
+<text x="179" y="694" fill="#6B7080" font-size="14" font-weight="400" text-anchor="start" >]</text>
+<text x="212" y="694" fill="#D4D7E0" font-size="14" font-weight="400" text-anchor="start" >Sistem plugin dimuat</text>
+<text x="820" y="694" fill="#5865F2" font-size="14" font-weight="400" text-anchor="end" >hot-load</text>
+</g>
+<g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.898;1" dur="2.45s" fill="freeze"/>
+<text x="140" y="728" fill="#48D120" font-size="15" font-weight="700" text-anchor="start" >❯</text>
+<text x="158" y="728" fill="#E6E8EF" font-size="15" font-weight="400" text-anchor="start" >menunggu perintah</text>
+<rect x="307.1" y="714.0" width="9" height="18" fill="#48D120"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.06s" repeatCount="indefinite"/></rect>
+</g>
+<rect x="0" y="0" width="960" height="758" fill="url(#scan)"/>
+</g>
+<rect x="0.5" y="0.5" width="959" height="757" rx="14" fill="none" stroke="#2A2E3B"/>
+</svg>

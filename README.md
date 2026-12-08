@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:5865F2,100:F47FFF&height=200&section=header&text=FourBot&fontSize=80&fontColor=ffffff&fontAlignY=35&desc=Bot%20Discord%20yang%20bisa%20mengembangkan%20dirinya%20sendiri&descAlignY=58&descSize=18" alt="FourBot" width="100%" />
+<img src="assets/fourbot-banner.svg" alt="FourBot — Fourppan x Discord" width="100%" />
 
 <a href="https://github.com/akhfhid/FourBot">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=5865F2&center=true&vCenter=true&width=600&lines=Jaga+layanan+24%2F7;Ngobrol+pakai+AI;Bikin+command+baru+sendiri;Approve+sekali+klik%2C+langsung+jalan" alt="Typing SVG" />
@@ -20,40 +20,6 @@
 ![Made in Indonesia](https://img.shields.io/badge/made%20in-Indonesia-red?style=flat-square)
 
 </div>
-
----
-
-<div align="center">
-
-### Kebanyakan bot cuma menunggu perintah. FourBot **berjaga, berbicara, dan bertumbuh.**
-
-</div>
-
-<table>
-<tr>
-<td width="33%" align="center">
-
-### Berjaga
-
-Memantau layanan tanpa henti dan bersuara paling dulu saat ada yang tumbang.
-
-</td>
-<td width="33%" align="center">
-
-### Berbicara
-
-Diajak ngobrol seperti teman, menjawab dengan data asli — bukan karangan.
-
-</td>
-<td width="33%" align="center">
-
-### Bertumbuh
-
-Minta fitur baru lewat chat, owner klik setuju, fitur langsung hidup.
-
-</td>
-</tr>
-</table>
 
 ---
 
