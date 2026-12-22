@@ -28,8 +28,8 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourFlix',
     color: 0x5865f2,
     services: [
-      { key: 'fourflix-web', label: 'FourFlix Web', kind: 'web', url: 'http://127.0.0.1:3010', systemd: 'fourflix-proxy' },
-      { key: 'fourflix-api', label: 'FourAPI', kind: 'api', url: 'http://127.0.0.1:8011', systemd: 'fourapi@8011' },
+      { key: 'fourflix-web', label: 'FourFlix Web', kind: 'web', url: 'http://127.0.0.1:3010', systemd: 'edge-gateway' },
+      { key: 'fourflix-api', label: 'FourAPI', kind: 'api', url: 'http://127.0.0.1:8011', systemd: 'core-api@8011' },
     ],
   },
   fournime: {
@@ -37,8 +37,8 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourNime',
     color: 0xf47fff,
     services: [
-      { key: 'fournime-web', label: 'FourNime Web', kind: 'web', url: 'http://127.0.0.1:3020', systemd: 'fournime' },
-      { key: 'fournime-api', label: 'FourNime API', kind: 'api', url: 'http://127.0.0.1:8020', systemd: 'fournime-api' },
+      { key: 'fournime-web', label: 'FourNime Web', kind: 'web', url: 'http://127.0.0.1:3020', systemd: 'nime-web' },
+      { key: 'fournime-api', label: 'FourNime API', kind: 'api', url: 'http://127.0.0.1:8020', systemd: 'nime-api' },
     ],
   },
   fourcomic: {
@@ -46,8 +46,8 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourComic',
     color: 0xffa500,
     services: [
-      { key: 'fourcomic-web', label: 'FourComic Web', kind: 'web', url: 'http://127.0.0.1:3030', systemd: 'fourcomic' },
-      { key: 'fourcomic-api', label: 'FourComic API', kind: 'api', url: 'http://127.0.0.1:8030', systemd: 'fourcomic-api' },
+      { key: 'fourcomic-web', label: 'FourComic Web', kind: 'web', url: 'http://127.0.0.1:3030', systemd: 'comic-web' },
+      { key: 'fourcomic-api', label: 'FourComic API', kind: 'api', url: 'http://127.0.0.1:8030', systemd: 'comic-api' },
     ],
   },
   fourhua: {
@@ -55,8 +55,8 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourHua',
     color: 0xff5555,
     services: [
-      { key: 'fourhua-web', label: 'FourHua Web', kind: 'web', url: 'http://127.0.0.1:3040', systemd: 'fourhua' },
-      { key: 'fourhua-api', label: 'FourHua API', kind: 'api', url: 'http://127.0.0.1:8040', systemd: 'fourhua-api' },
+      { key: 'fourhua-web', label: 'FourHua Web', kind: 'web', url: 'http://127.0.0.1:3040', systemd: 'hua-web' },
+      { key: 'fourhua-api', label: 'FourHua API', kind: 'api', url: 'http://127.0.0.1:8040', systemd: 'hua-api' },
     ],
   },
 }
