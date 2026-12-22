@@ -28,7 +28,7 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourFlix',
     color: 0x5865f2,
     services: [
-      { key: 'fourflix-web', label: 'FourFlix Web', kind: 'web', url: 'http://127.0.0.1:3010', systemd: 'edge-gateway' },
+      { key: 'fourflix-web', label: 'FourFlix Web', kind: 'web', url: 'http://127.0.0.1:3010/health', systemd: 'edge-gateway' },
       { key: 'fourflix-api', label: 'FourAPI', kind: 'api', url: 'http://127.0.0.1:8011', systemd: 'core-api@8011' },
     ],
   },
@@ -37,7 +37,7 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourNime',
     color: 0xf47fff,
     services: [
-      { key: 'fournime-web', label: 'FourNime Web', kind: 'web', url: 'http://127.0.0.1:3020', systemd: 'nime-web' },
+      { key: 'fournime-web', label: 'FourNime Web', kind: 'web', url: 'http://127.0.0.1:3020/health', systemd: 'nime-web' },
       { key: 'fournime-api', label: 'FourNime API', kind: 'api', url: 'http://127.0.0.1:8020', systemd: 'nime-api' },
     ],
   },
@@ -46,7 +46,7 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourComic',
     color: 0xffa500,
     services: [
-      { key: 'fourcomic-web', label: 'FourComic Web', kind: 'web', url: 'http://127.0.0.1:3030', systemd: 'comic-web' },
+      { key: 'fourcomic-web', label: 'FourComic Web', kind: 'web', url: 'http://127.0.0.1:3030/health', systemd: 'comic-web' },
       { key: 'fourcomic-api', label: 'FourComic API', kind: 'api', url: 'http://127.0.0.1:8030', systemd: 'comic-api' },
     ],
   },
@@ -55,7 +55,7 @@ export const PROJECTS: Record<string, ProjectDef> = {
     label: 'FourHua',
     color: 0xff5555,
     services: [
-      { key: 'fourhua-web', label: 'FourHua Web', kind: 'web', url: 'http://127.0.0.1:3040', systemd: 'hua-web' },
+      { key: 'fourhua-web', label: 'FourHua Web', kind: 'web', url: 'http://127.0.0.1:3040/health', systemd: 'hua-web' },
       { key: 'fourhua-api', label: 'FourHua API', kind: 'api', url: 'http://127.0.0.1:8040', systemd: 'hua-api' },
     ],
   },
